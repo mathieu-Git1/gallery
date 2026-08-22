@@ -643,22 +643,53 @@ const lb = document.getElementById("lightbox");
 const lbImg = document.getElementById("lbImg");
 const lbCap = document.getElementById("lbCap");
 let cur = 0;
+let lbToken = 0;          // identifie la demande d'affichage en cours
+
 function openLb(list,i){ currentList = list; cur = i; renderLb(); lb.showModal(); }
+
 function renderLb(){
   const s = currentList[cur];
-  lbImg.src = s.src;
-  lbImg.alt = caption(s, " — ");
+  if(!s) return;
+  const token = ++lbToken;                 // toute demande précédente devient obsolète
+
+  /* la légende change tout de suite : la navigation reste réactive */
   lbCap.innerHTML = s.title ? "<b>" + s.title + "</b> — " + s.game : s.game;
+  lbImg.alt = caption(s, " — ");
+
+  /* l'image n'est affichée qu'une fois décodée, et seulement si elle
+     correspond toujours à la photo demandée en dernier : sans ça, en
+     enchaînant vite, une image chargée en retard écrasait la suivante */
+  const pre = new Image();
+  pre.decoding = "async";
+  pre.src = s.src;
+  const show = ()=>{ if(token === lbToken) lbImg.src = pre.src; };
+  if(pre.complete){ show(); }
+  else{
+    pre.onload  = show;
+    pre.onerror = ()=>{ if(token === lbToken) lbImg.removeAttribute("src"); };
+  }
+
+  /* précharge les voisines pour que le suivant soit instantané */
+  [1,-1].forEach(d=>{
+    const n = currentList[(cur + d + currentList.length) % currentList.length];
+    if(n){ const p = new Image(); p.src = n.src; }
+  });
 }
-function step(d){ cur = (cur + d + currentList.length) % currentList.length; renderLb(); }
+
+function step(d){
+  if(!currentList.length) return;
+  cur = (cur + d + currentList.length) % currentList.length;
+  renderLb();
+}
 document.getElementById("lbPrev").onclick = ()=>step(-1);
 document.getElementById("lbNext").onclick = ()=>step(1);
 document.getElementById("lbClose").onclick = ()=>lb.close();
 lb.addEventListener("click", e=>{ if(e.target===lb) lb.close(); });
 lb.addEventListener("keydown", e=>{
-  if(e.key==="ArrowLeft") step(-1);
-  if(e.key==="ArrowRight") step(1);
+  if(e.key==="ArrowLeft"){ e.preventDefault(); step(-1); }
+  if(e.key==="ArrowRight"){ e.preventDefault(); step(1); }
 });
+lb.addEventListener("close", ()=>{ lbToken++; });   // annule un chargement en cours
 
 /* swipe tactile dans la lightbox (tel / tablette) */
 let touchX = null;
