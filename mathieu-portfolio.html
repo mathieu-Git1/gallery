@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathieu — Game Capture Artist</title>
+<meta name="description" content="Game capture artist. Screenshot galleries from various games. Available for freelance capture work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,500;125,700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e0e10;
+    --ink:#e8e6e1;
+    --mut:#8a8782;
+    --line:#232326;
+    --card:#151517;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Mono",monospace;
+    font-size:14px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  ::selection{background:var(--ink);color:var(--bg)}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  /* ---------- header ---------- */
+  header{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 2rem;
+    padding:2rem clamp(1rem,4vw,3rem) 1.2rem;
+  }
+  .name{
+    font-family:"Archivo",sans-serif;
+    font-weight:700;
+    font-size:clamp(1.4rem,3vw,2rem);
+    letter-spacing:.12em;
+    text-transform:uppercase;
+  }
+  .role{color:var(--mut);font-size:.8rem;letter-spacing:.04em}
+  header nav{margin-left:auto;display:flex;gap:1.5rem;font-size:.8rem;flex-wrap:wrap}
+  header nav a,header nav button{
+    color:var(--mut);text-decoration:none;background:none;border:0;
+    font:inherit;font-size:.8rem;cursor:pointer;padding:0;
+  }
+  header nav a:hover,header nav button:hover{color:var(--ink)}
+  header nav .active{color:var(--ink);border-bottom:1px solid var(--ink)}
+
+  /* ---------- layout galerie : liste de jeux + grille ---------- */
+  .wrap{display:flex;align-items:flex-start;border-top:1px solid var(--line)}
+  aside{
+    flex:0 0 clamp(190px,20vw,290px);
+    position:sticky;top:0;
+    max-height:100vh;overflow-y:auto;
+    padding:1.5rem clamp(1rem,2vw,2rem);
+  }
+  aside button{
+    display:flex;align-items:baseline;justify-content:space-between;gap:.7rem;
+    width:100%;text-align:left;
+    font:inherit;font-size:.8rem;letter-spacing:.03em;line-height:1.35;
+    color:var(--mut);background:none;border:0;cursor:pointer;
+    padding:.32rem 0;
+    overflow-wrap:anywhere;
+  }
+  aside button:hover{color:var(--ink)}
+  aside button.active{color:var(--ink)}
+  aside button .count{color:var(--mut);opacity:.6;font-size:.7rem;flex:0 0 auto}
+  aside .sep{border-top:1px solid var(--line);margin:.7rem 0}
+
+  .gallery-zone{flex:1;min-width:0}
+  .grid{
+    columns:3 320px;
+    column-gap:2px;
+    padding:2px;
+  }
+  .shot{
+    break-inside:avoid;
+    margin-bottom:2px;
+    position:relative;
+    display:block;width:100%;
+    border:0;padding:0;background:var(--card);
+    cursor:zoom-in;
+  }
+  .shot img{
+    display:block;width:100%;height:auto;
+    opacity:0;transition:opacity .5s ease;
+  }
+  .shot img.loaded{opacity:1}
+  .shot figcaption{
+    position:absolute;inset:auto 0 0 0;
+    padding:1.6rem .9rem .7rem;
+    font-size:.72rem;letter-spacing:.04em;color:var(--ink);
+    background:linear-gradient(to top,rgba(10,10,12,.85),rgba(10,10,12,0));
+    opacity:0;transition:opacity .2s ease;
+    text-align:left;
+  }
+  .shot figcaption .game{color:var(--mut)}
+  .shot:hover figcaption,.shot:focus-visible figcaption{opacity:1}
+
+  /* ---------- popup About ---------- */
+  dialog.about{
+    border:0;padding:0;
+    background:transparent;
+    color:var(--ink);
+    width:100vw;height:100vh;max-width:100vw;max-height:100vh;
+  }
+  dialog.about::backdrop{background:rgba(8,8,10,.82);backdrop-filter:blur(4px)}
+  .about-box{
+    position:relative;
+    width:min(560px,92vw);
+    max-height:86vh;overflow-y:auto;
+    margin:6vh auto 0;
+    background:rgba(14,14,16,.92);
+    border:1px solid var(--line);
+    padding:2.5rem 2rem 2rem;
+  }
+  .about-box h2{
+    font-family:"Archivo",sans-serif;font-weight:500;
+    font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--mut);margin:1.6rem 0 .6rem;
+  }
+  .about-box h2:first-of-type{margin-top:0}
+  .about-box p{max-width:56ch}
+  .about-box ul{list-style:none}
+  .about-box li{margin-bottom:.4rem}
+  .award-year{color:var(--mut)}
+  .about-box .links{display:flex;flex-direction:column;gap:.4rem}
+  .about-box .links a{color:var(--mut);text-decoration:none}
+  .about-box .links a:hover{color:var(--ink)}
+  .about-close{
+    position:absolute;top:.7rem;right:.9rem;
+    font:inherit;font-size:1rem;color:var(--mut);
+    background:none;border:0;cursor:pointer;padding:.3rem;
+  }
+  .about-close:hover{color:var(--ink)}
+  .fineprint{color:var(--mut);font-size:.7rem;margin-top:1.6rem}
+
+  /* ---------- lightbox ---------- */
+  dialog.lightbox{
+    border:0;padding:0;background:rgba(8,8,10,.96);
+    color:var(--ink);
+    width:100vw;height:100vh;max-width:100vw;max-height:100vh;
+  }
+  dialog.lightbox::backdrop{background:rgba(8,8,10,.96)}
+  .lb{
+    width:100%;height:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:.8rem;padding:2rem;
+  }
+  .lb img{max-width:100%;max-height:82vh;object-fit:contain}
+  .lb .cap{font-size:.78rem;color:var(--mut);letter-spacing:.04em}
+  .lb .cap b{color:var(--ink);font-weight:500}
+  .lb-btn{
+    position:fixed;top:50%;transform:translateY(-50%);
+    font:inherit;font-size:1.4rem;color:var(--mut);
+    background:none;border:0;cursor:pointer;padding:1rem;
+  }
+  .lb-btn:hover{color:var(--ink)}
+  #lbPrev{left:.5rem}#lbNext{right:.5rem}
+  #lbClose{position:fixed;top:1rem;right:1.2rem;transform:none;font-size:1.1rem}
+
+  .hidden{display:none!important}
+
+  /* ---------- responsive tablette / téléphone ---------- */
+  @media (max-width:900px){
+    .grid{columns:2 260px}
+  }
+  @media (max-width:700px){
+    header{padding-bottom:1rem}
+    header nav{margin-left:0;width:100%;gap:1.2rem}
+    .wrap{display:block}
+    aside{
+      position:static;max-height:none;width:100%;
+      display:flex;gap:.2rem .9rem;flex-wrap:nowrap;overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+      padding:.8rem 1rem;border-bottom:1px solid var(--line);
+    }
+    aside button{width:auto;white-space:nowrap;overflow-wrap:normal;padding:.3rem .2rem;justify-content:flex-start;gap:.35rem}
+    aside .sep{border-top:0;border-left:1px solid var(--line);margin:0 .3rem;flex:0 0 1px}
+    .grid{columns:2 150px}
+    .lb{padding:1rem}
+    .lb img{max-height:74vh}
+    .about-box{margin-top:3vh;padding:2.2rem 1.2rem 1.5rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="name">Mathieu</div>
+    <div class="role">Game capture artist</div>
+  </div>
+  <nav>
+    <a href="#galerie" data-tab="galerie" class="active">Galerie</a>
+    <a href="#work" data-tab="work">Work</a>
+    <a href="#photography" data-tab="photography">Photography</a>
+    <button id="aboutBtn">About</button>
+    <button id="contactBtn">Contact</button>
+  </nav>
+</header>
+
+<!-- ===================== VUE GALERIE ===================== -->
+<div class="wrap" id="view-galerie">
+  <aside id="gameList" aria-label="Jeux"></aside>
+  <div class="gallery-zone">
+    <main class="grid" id="grid-galerie" aria-label="Galerie"></main>
+  </div>
+</div>
+
+<!-- ===================== VUE WORK ===================== -->
+<div class="wrap hidden" id="view-work">
+  <div class="gallery-zone">
+    <main class="grid" id="grid-work" aria-label="Work"></main>
+  </div>
+</div>
+
+<!-- ===================== VUE PHOTOGRAPHY ===================== -->
+<div class="wrap hidden" id="view-photography">
+  <div class="gallery-zone">
+    <main class="grid" id="grid-photography" aria-label="Photography"></main>
+  </div>
+</div>
+
+<!-- ===================== POPUP ABOUT ===================== -->
+<dialog class="about" id="aboutPopup" aria-label="About">
+  <div class="about-box">
+    <button class="about-close" id="aboutClose" aria-label="Fermer">✕</button>
+    <h2>About</h2>
+    <p>Game capture artist shooting in-engine since 2019, with a AAA development background:
+    three years as a game designer at Virtuos (Cyberpunk 2077 patches 2.2 &amp; 2.3,
+    The Elder Scrolls IV: Oblivion Remastered), including work on the rework of
+    Cyberpunk 2077's photo mode. Available for freelance capture work: marketing stills,
+    store assets, key art references and photo-mode showcases.</p>
+    <h2>Awards</h2>
+    <ul>
+      <li>Best RPG Photomode <span class="award-year">— Photomode Awards 2024</span></li>
+      <li>Best RPG Photomode <span class="award-year">— Photomode Awards 2025</span></li>
+    </ul>
+    <h2>Contact</h2>
+    <div class="links">
+      <!-- ⚠️ REMPLACE ton-email@exemple.com par ton vrai email (aux 2 endroits de cette ligne) -->
+      <a href="mailto:ton-email@exemple.com">ton-email@exemple.com</a>
+      <a href="https://www.picashot.co/mathieu" target="_blank" rel="noopener">Picashot ↗</a>
+      <a href="https://twitter.com/manifuiqe" target="_blank" rel="noopener">Twitter ↗</a>
+    </div>
+    <div class="fineprint">All captures shot in-engine. Game content © their respective publishers.</div>
+  </div>
+</dialog>
+
+<!-- ===================== LIGHTBOX ===================== -->
+<dialog class="lightbox" id="lightbox" aria-label="Image viewer">
+  <div class="lb">
+    <img id="lbImg" src="" alt="">
+    <div class="cap" id="lbCap"></div>
+  </div>
+  <button class="lb-btn" id="lbPrev" aria-label="Image précédente">‹</button>
+  <button class="lb-btn" id="lbNext" aria-label="Image suivante">›</button>
+  <button class="lb-btn" id="lbClose" aria-label="Fermer">✕</button>
+</dialog>
+
+<script>
+/* ================================================================
+   TES PHOTOS DE JEUX — une ligne par photo, format :
+
+       titre | jeu | lien de l'image
+
+   TITRE FACULTATIF : si tu n'as pas envie d'en mettre, écris juste
+
+       jeu | lien de l'image
+
+   et la légende n'affichera que le nom du jeu.
+
+   ⭐ FAVORIS : mets une étoile * au début de la ligne pour que la
+   photo apparaisse AUSSI dans "Gallery" (la sélection affichée en
+   premier). Elle reste visible dans la page de son jeu.
+
+       * alter | Cyberpunk 2077 | images/Cyberpunk 2077/alter.jpg
+       * Cyberpunk 2077 | images/Cyberpunk 2077/sans-titre.jpg
+
+   - La liste des jeux à gauche se construit toute seule.
+   - Lien = URL web OU fichier local (dossier images/ à côté
+     de index.html, ex: images/Cyberpunk 2077/alter.jpg)
+   - Lignes vides et lignes commençant par # : ignorées.
+   - Après modif : re-glisse le dossier complet dans Netlify.
+   ================================================================ */
+const PHOTOS = `
+
+* alter | Cyberpunk 2077         | https://cdn.picashot.co/shot-thumbnails/2839e922-a647-4695-b51e-59550ba31ddd/lg.jpg
+Cyberpunk 2077          | https://cdn.picashot.co/shot-thumbnails/a4708478-3641-4d67-a830-07aaf41e88fa/lg.jpg
+Mafia: The Old Country  | https://cdn.picashot.co/shot-thumbnails/fb746a26-f9ab-4bf0-9ce0-94835de4f426/lg.jpg
+Cyberpunk 2077          | https://cdn.picashot.co/shot-thumbnails/a816a39e-8d35-43f2-9206-6fbb4ac7147a/lg.jpg
+Arknights: Endfield     | https://cdn.picashot.co/shot-thumbnails/94785a14-36ff-4f38-81e7-fd3c778f70cd/lg.jpg
+Mafia: The Old Country  | https://cdn.picashot.co/shot-thumbnails/186ec45a-83f2-4f72-96dd-67135843cd7e/lg.jpg
+* Cyberpunk 2077        | https://cdn.picashot.co/shot-thumbnails/491ef204-c69a-4bad-9621-658f5d3277d0/lg.jpg
+Mafia: The Old Country  | https://cdn.picashot.co/shot-thumbnails/9f7a6f93-d7cf-4692-9ad7-01a0c7ec5392/lg.jpg
+Paragon                 | https://cdn.picashot.co/shot-thumbnails/3850cf2f-212a-4c58-a3bd-272b9448ee0c/lg.jpg
+Cyberpunk 2077          | https://cdn.picashot.co/shot-thumbnails/7aeb421a-5b4c-48f9-8b77-1164ac42ef13/lg.jpg
+
+`;
+
+/* ================================================================
+   TES PHOTOS IRL (tab Photography) — même format :
+       titre | catégorie | lien      (ou juste : catégorie | lien)
+   (la catégorie s'affiche dans la légende, ex: street, argentique…)
+   ================================================================ */
+const PHOTOS_IRL = `
+
+# exemple :
+# ruelle d'Osaka | street | images/irl/osaka-ruelle.jpg
+# street | images/irl/sans-titre.jpg
+
+`;
+
+/* ================================================================
+   TAB WORK — tes travaux pro, en photos. C'est ici que les titres
+   comptent : mets-en un sur chaque ligne.
+       titre | projet ou client | lien
+   ================================================================ */
+const WORK = `
+
+# exemple :
+# key art ref 04 | Cyberpunk 2077 — Virtuos | images/work/cp2077-keyart-04.jpg
+
+`;
+/* ============== NE RIEN TOUCHER EN DESSOUS ====================== */
+
+function parsePhotos(src){
+  return src.split("\n").map(l=>l.trim()).filter(l=>l && !l.startsWith("#")).map(l=>{
+    const fav = l.startsWith("*");
+    if(fav) l = l.slice(1).trim();
+    const p = l.split("|").map(s=>s.trim());
+    // 3 champs = titre | jeu | lien   ·   2 champs = jeu | lien (pas de titre)
+    return p.length >= 3
+      ? {title:p[0], game:p[1]||"", src:p[2]||"", fav}
+      : {title:"",   game:p[0]||"", src:p[1]||"", fav};
+  }).filter(s=>s.src);
+}
+/* légende : "titre — jeu" si titre, sinon juste le jeu */
+function caption(s, sep){
+  return s.title ? s.title + sep + s.game : s.game;
+}
+const SHOTS = parsePhotos(PHOTOS);
+const IRL   = parsePhotos(PHOTOS_IRL);
+const WORKS = parsePhotos(WORK);
+
+/* ---------- construction des grilles ---------- */
+let currentList = [];           // photos actuellement affichées (pour la lightbox)
+function buildGrid(el, list){
+  el.innerHTML = "";
+  list.forEach((s,i)=>{
+    const fig = document.createElement("figure");
+    fig.className = "shot";
+    fig.tabIndex = 0;
+    fig.setAttribute("role","button");
+    fig.setAttribute("aria-label", caption(s, " — "));
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.alt = caption(s, " — ");
+    img.src = s.src;
+    img.addEventListener("load", ()=>img.classList.add("loaded"));
+    const cap = document.createElement("figcaption");
+    cap.innerHTML = s.title
+      ? s.title + ' <span class="game">— ' + s.game + "</span>"
+      : '<span class="game">' + s.game + "</span>";
+    fig.append(img,cap);
+    fig.addEventListener("click", ()=>openLb(list,i));
+    fig.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();openLb(list,i);} });
+    el.append(fig);
+  });
+}
+
+/* ---------- liste de jeux (vue galerie) ---------- */
+const gameList = document.getElementById("gameList");
+const gridGalerie = document.getElementById("grid-galerie");
+const games = [...new Set(SHOTS.map(s=>s.game))].sort((a,b)=>a.localeCompare(b));
+const favs = SHOTS.filter(s=>s.fav);
+
+function selectGame(name){
+  gameList.querySelectorAll("button").forEach(b=>b.classList.toggle("active", b.dataset.game===name));
+  const list = name==="__gallery__"
+    ? (favs.length ? favs : SHOTS)
+    : SHOTS.filter(s=>s.game===name);
+  buildGrid(gridGalerie, list);
+}
+
+(function buildGameList(){
+  const mk = (label,key,count)=>{
+    const b = document.createElement("button");
+    b.dataset.game = key;
+    b.innerHTML = label + (count!=null?' <span class="count">'+count+"</span>":"");
+    b.onclick = ()=>selectGame(key);
+    return b;
+  };
+  gameList.append(mk("Gallery","__gallery__", favs.length||SHOTS.length));
+  const sep = document.createElement("div"); sep.className="sep"; gameList.append(sep);
+  games.forEach(g=>gameList.append(mk(g,g,SHOTS.filter(s=>s.game===g).length)));
+  selectGame("__gallery__");
+})();
+
+/* ---------- vue Photography ---------- */
+buildGrid(document.getElementById("grid-photography"), IRL);
+
+/* ---------- vue Work ---------- */
+buildGrid(document.getElementById("grid-work"), WORKS);
+
+/* ---------- navigation par tabs ---------- */
+const tabs = {galerie:"view-galerie", work:"view-work", photography:"view-photography"};
+function showTab(name){
+  if(!tabs[name]) name = "galerie";
+  Object.entries(tabs).forEach(([k,id])=>{
+    document.getElementById(id).classList.toggle("hidden", k!==name);
+  });
+  document.querySelectorAll("header nav a").forEach(a=>{
+    a.classList.toggle("active", a.dataset.tab===name);
+  });
+}
+document.querySelectorAll("header nav a").forEach(a=>{
+  a.addEventListener("click", e=>{ showTab(a.dataset.tab); });
+});
+window.addEventListener("hashchange", ()=>showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1));
+
+/* ---------- popup About / Contact ---------- */
+const aboutPopup = document.getElementById("aboutPopup");
+document.getElementById("aboutBtn").onclick = ()=>aboutPopup.showModal();
+document.getElementById("contactBtn").onclick = ()=>aboutPopup.showModal();
+document.getElementById("aboutClose").onclick = ()=>aboutPopup.close();
+aboutPopup.addEventListener("click", e=>{ if(e.target===aboutPopup) aboutPopup.close(); });
+
+/* ---------- lightbox ---------- */
+const lb = document.getElementById("lightbox");
+const lbImg = document.getElementById("lbImg");
+const lbCap = document.getElementById("lbCap");
+let cur = 0;
+function openLb(list,i){ currentList = list; cur = i; renderLb(); lb.showModal(); }
+function renderLb(){
+  const s = currentList[cur];
+  lbImg.src = s.src;
+  lbImg.alt = caption(s, " — ");
+  lbCap.innerHTML = s.title ? "<b>" + s.title + "</b> — " + s.game : s.game;
+}
+function step(d){ cur = (cur + d + currentList.length) % currentList.length; renderLb(); }
+document.getElementById("lbPrev").onclick = ()=>step(-1);
+document.getElementById("lbNext").onclick = ()=>step(1);
+document.getElementById("lbClose").onclick = ()=>lb.close();
+lb.addEventListener("click", e=>{ if(e.target===lb) lb.close(); });
+lb.addEventListener("keydown", e=>{
+  if(e.key==="ArrowLeft") step(-1);
+  if(e.key==="ArrowRight") step(1);
+});
+
+/* swipe tactile dans la lightbox (tel / tablette) */
+let touchX = null;
+lb.addEventListener("touchstart", e=>{ touchX = e.touches[0].clientX; }, {passive:true});
+lb.addEventListener("touchend", e=>{
+  if(touchX===null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if(Math.abs(dx) > 50) step(dx<0 ? 1 : -1);
+  touchX = null;
+}, {passive:true});
+</script>
+</body>
+</html>
