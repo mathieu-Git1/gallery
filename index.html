@@ -164,12 +164,18 @@
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:.8rem;padding:2rem;
   }
-  .lb img{
-    max-width:100%;max-height:82vh;object-fit:contain;
-    opacity:0;transition:opacity .22s ease;
+  .lb-stage{
+    position:relative;width:100%;flex:1;
+    display:flex;align-items:center;justify-content:center;
+    min-height:0;
   }
-  .lb img.in{opacity:1}
-  .lb .cap{transition:opacity .22s ease}
+  /* le fondu est piloté en JS (Web Animations) et non en CSS : il reste
+     donc actif même si le système est réglé sur "réduire les animations" */
+  .lb-stage img{
+    position:absolute;
+    max-width:100%;max-height:82vh;object-fit:contain;
+    opacity:0;
+  }
   .lightbox.loading{cursor:progress}
   .lightbox.loading .lb-btn{opacity:.3}
   .lb .cap{font-size:.78rem;color:var(--mut);letter-spacing:.04em}
@@ -270,7 +276,7 @@
     <h2>Contact</h2>
     <div class="links">
       <!-- ⚠️ REMPLACE ton-email@exemple.com par ton vrai email (aux 2 endroits de cette ligne) -->
-      <a href="mailto:ton-email@exemple.com">ton-email@exemple.com</a>
+      <a href="mailto:mathieuarmand988@gmail.com">mathieuarmand988@gmail.com</a>
       <a href="https://www.picashot.co/mathieu" target="_blank" rel="noopener">Picashot ↗</a>
       <a href="https://twitter.com/manifuiqe" target="_blank" rel="noopener">Twitter ↗</a>
     </div>
@@ -281,7 +287,10 @@
 <!-- ===================== LIGHTBOX ===================== -->
 <dialog class="lightbox" id="lightbox" aria-label="Image viewer">
   <div class="lb">
-    <img id="lbImg" src="" alt="">
+    <div class="lb-stage">
+      <img id="lbImgA" src="" alt="">
+      <img id="lbImgB" src="" alt="">
+    </div>
     <div class="cap" id="lbCap"></div>
   </div>
   <button class="lb-btn" id="lbPrev" aria-label="Image précédente">‹</button>
@@ -647,7 +656,8 @@ aboutPopup.addEventListener("click", e=>{ if(e.target===aboutPopup) aboutPopup.c
 
 /* ---------- lightbox ---------- */
 const lb = document.getElementById("lightbox");
-const lbImg = document.getElementById("lbImg");
+let lbFront = document.getElementById("lbImgA");   // calque visible
+let lbBack  = document.getElementById("lbImgB");   // calque qui arrive
 const lbCap = document.getElementById("lbCap");
 let cur = 0;
 let lbToken = 0;        // identifie la demande en cours
@@ -668,13 +678,24 @@ function preload(src){
 }
 function setCaption(s){
   lbCap.innerHTML = s.title ? "<b>" + s.title + "</b> — " + s.game : s.game;
-  lbImg.alt = caption(s, " — ");
 }
 function prefetchNeighbours(){
   [1,-1].forEach(d=>{
     const n = currentList[(cur + d + currentList.length) % currentList.length];
     if(n){ const p = new Image(); p.src = n.src; }
   });
+}
+
+const FADE_OUT = 260;   // disparition de l'image en cours (ms)
+const FADE_IN  = 320;   // apparition de la nouvelle (ms)
+
+/* fondu piloté en JS : insensible au réglage système "réduire les animations" */
+function fadeTo(el, to, duration, delay){
+  el.style.opacity = to;
+  return el.animate(
+    [{opacity: getComputedStyle(el).opacity}, {opacity: to}],
+    {duration, delay: delay || 0, easing: "ease", fill: "both"}
+  ).finished.catch(()=>{});
 }
 
 async function openLb(list, i){
@@ -684,21 +705,22 @@ async function openLb(list, i){
   const token = ++lbToken;
   lbBusy = true;
   setCaption(s);
-  lbImg.classList.remove("in");
+  lbFront.style.opacity = 0;
+  lbBack.style.opacity  = 0;
   lb.classList.add("loading");
   lb.showModal();
   await preload(s.src);
   if(token !== lbToken) return;
   lb.classList.remove("loading");
-  lbImg.src = s.src;
-  lbImg.classList.add("in");
+  lbFront.src = s.src;
+  lbFront.alt = caption(s, " — ");
+  fadeTo(lbFront, 1, FADE_IN);
   lbBusy = false;
   prefetchNeighbours();
 }
 
-/* On ne change d'image QUE lorsque la suivante est chargée :
-   l'image actuelle reste affichée pendant le chargement, puis
-   fondu sortant → bascule → fondu entrant. */
+/* Fondu séquentiel : l'image en cours s'efface entièrement, PUIS la
+   nouvelle apparaît. Les deux ne se chevauchent jamais. */
 async function step(d){
   if(lbBusy || currentList.length < 2) return;
   const next = (cur + d + currentList.length) % currentList.length;
@@ -708,20 +730,30 @@ async function step(d){
   lbBusy = true;
   lb.classList.add("loading");
 
-  await preload(s.src);                    // l'ancienne image reste visible
+  await preload(s.src);                 // l'image actuelle reste affichée
   if(token !== lbToken) return;
   lb.classList.remove("loading");
 
-  lbImg.classList.remove("in");            // fondu sortant
-  lbCap.style.opacity = "0";
-  await wait(220);
+  /* 1 · l'image en cours disparaît complètement */
+  await fadeTo(lbFront, 0, FADE_OUT);
   if(token !== lbToken) return;
 
+  /* 2 · une fois l'écran vide, on bascule sur la nouvelle */
+  lbBack.src = s.src;
+  lbBack.alt = caption(s, " — ");
+  lbBack.style.opacity = 0;
   cur = next;
   setCaption(s);
-  lbImg.src = s.src;                       // déjà en cache : bascule instantanée
-  lbImg.classList.add("in");               // fondu entrant
-  lbCap.style.opacity = "1";
+
+  /* 3 · elle apparaît à son tour */
+  await fadeTo(lbBack, 1, FADE_IN);
+  if(token !== lbToken) return;
+
+  /* échange des rôles : le calque arrivé devient le calque visible */
+  const tmp = lbFront; lbFront = lbBack; lbBack = tmp;
+  lbBack.style.opacity = 0;
+  lbBack.removeAttribute("src");
+
   lbBusy = false;
   prefetchNeighbours();
 }
