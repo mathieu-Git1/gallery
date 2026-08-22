@@ -164,7 +164,14 @@
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:.8rem;padding:2rem;
   }
-  .lb img{max-width:100%;max-height:82vh;object-fit:contain}
+  .lb img{
+    max-width:100%;max-height:82vh;object-fit:contain;
+    opacity:0;transition:opacity .22s ease;
+  }
+  .lb img.in{opacity:1}
+  .lb .cap{transition:opacity .22s ease}
+  .lightbox.loading{cursor:progress}
+  .lightbox.loading .lb-btn{opacity:.3}
   .lb .cap{font-size:.78rem;color:var(--mut);letter-spacing:.04em}
   .lb .cap b{color:var(--ink);font-weight:500}
   .lb-btn{
@@ -643,43 +650,80 @@ const lb = document.getElementById("lightbox");
 const lbImg = document.getElementById("lbImg");
 const lbCap = document.getElementById("lbCap");
 let cur = 0;
-let lbToken = 0;          // identifie la demande d'affichage en cours
+let lbToken = 0;        // identifie la demande en cours
+let lbBusy  = false;    // navigation verrouillée pendant un chargement
 
-function openLb(list,i){ currentList = list; cur = i; renderLb(); lb.showModal(); }
+const wait = ms => new Promise(r=>setTimeout(r, ms));
 
-function renderLb(){
-  const s = currentList[cur];
-  if(!s) return;
-  const token = ++lbToken;                 // toute demande précédente devient obsolète
-
-  /* la légende change tout de suite : la navigation reste réactive */
+/* charge une image en mémoire ; ne rejette jamais */
+function preload(src){
+  return new Promise(res=>{
+    const im = new Image();
+    im.decoding = "async";
+    im.src = src;
+    if(im.complete) return res(im);
+    im.onload = ()=>res(im);
+    im.onerror = ()=>res(im);
+  });
+}
+function setCaption(s){
   lbCap.innerHTML = s.title ? "<b>" + s.title + "</b> — " + s.game : s.game;
   lbImg.alt = caption(s, " — ");
-
-  /* l'image n'est affichée qu'une fois décodée, et seulement si elle
-     correspond toujours à la photo demandée en dernier : sans ça, en
-     enchaînant vite, une image chargée en retard écrasait la suivante */
-  const pre = new Image();
-  pre.decoding = "async";
-  pre.src = s.src;
-  const show = ()=>{ if(token === lbToken) lbImg.src = pre.src; };
-  if(pre.complete){ show(); }
-  else{
-    pre.onload  = show;
-    pre.onerror = ()=>{ if(token === lbToken) lbImg.removeAttribute("src"); };
-  }
-
-  /* précharge les voisines pour que le suivant soit instantané */
+}
+function prefetchNeighbours(){
   [1,-1].forEach(d=>{
     const n = currentList[(cur + d + currentList.length) % currentList.length];
     if(n){ const p = new Image(); p.src = n.src; }
   });
 }
 
-function step(d){
-  if(!currentList.length) return;
-  cur = (cur + d + currentList.length) % currentList.length;
-  renderLb();
+async function openLb(list, i){
+  currentList = list; cur = i;
+  const s = currentList[cur];
+  if(!s) return;
+  const token = ++lbToken;
+  lbBusy = true;
+  setCaption(s);
+  lbImg.classList.remove("in");
+  lb.classList.add("loading");
+  lb.showModal();
+  await preload(s.src);
+  if(token !== lbToken) return;
+  lb.classList.remove("loading");
+  lbImg.src = s.src;
+  lbImg.classList.add("in");
+  lbBusy = false;
+  prefetchNeighbours();
+}
+
+/* On ne change d'image QUE lorsque la suivante est chargée :
+   l'image actuelle reste affichée pendant le chargement, puis
+   fondu sortant → bascule → fondu entrant. */
+async function step(d){
+  if(lbBusy || currentList.length < 2) return;
+  const next = (cur + d + currentList.length) % currentList.length;
+  const s = currentList[next];
+  if(!s) return;
+  const token = ++lbToken;
+  lbBusy = true;
+  lb.classList.add("loading");
+
+  await preload(s.src);                    // l'ancienne image reste visible
+  if(token !== lbToken) return;
+  lb.classList.remove("loading");
+
+  lbImg.classList.remove("in");            // fondu sortant
+  lbCap.style.opacity = "0";
+  await wait(220);
+  if(token !== lbToken) return;
+
+  cur = next;
+  setCaption(s);
+  lbImg.src = s.src;                       // déjà en cache : bascule instantanée
+  lbImg.classList.add("in");               // fondu entrant
+  lbCap.style.opacity = "1";
+  lbBusy = false;
+  prefetchNeighbours();
 }
 document.getElementById("lbPrev").onclick = ()=>step(-1);
 document.getElementById("lbNext").onclick = ()=>step(1);
@@ -689,7 +733,7 @@ lb.addEventListener("keydown", e=>{
   if(e.key==="ArrowLeft"){ e.preventDefault(); step(-1); }
   if(e.key==="ArrowRight"){ e.preventDefault(); step(1); }
 });
-lb.addEventListener("close", ()=>{ lbToken++; });   // annule un chargement en cours
+lb.addEventListener("close", ()=>{ lbToken++; lbBusy = false; lb.classList.remove("loading"); });
 
 /* swipe tactile dans la lightbox (tel / tablette) */
 let touchX = null;
