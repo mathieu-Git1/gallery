@@ -85,14 +85,11 @@
     padding:var(--gap);
     align-content:flex-start;
   }
-  .grid::after{content:"";flex-grow:999999}  /* évite l'étirement de la dernière rangée */
+  .grid::after{content:"";display:none}
   .shot{
-    --r:1.5;                                  /* ratio, écrasé en JS au chargement */
     position:relative;
     height:var(--row);
-    flex:var(--r) 0 calc(var(--row) * var(--r));
-    max-width:100%;
-    min-width:0;
+    flex:0 0 auto;
     border:0;padding:0;background:var(--card);
     overflow:hidden;
     cursor:zoom-in;
@@ -313,13 +310,19 @@
 const PHOTOS = `
 Where Winds Meet | images site/Where Winds Meet/2025111754941.png
 Where Winds Meet | images site/Where Winds Meet/2025111815139.png
-UE5 Matrix Demo | images site/UE5 Matrix Demo/tSOmpcmYK774660.jpeg
+UE5 Matrix Demo | images site/UE5 Matrix Demo/0057_contact_1.jpg
 UE5 | images site/UE5/HighresScreenshot_2026.02.07-02.40.26.png
-Spiderman Miles Morales | images site/Spiderman Miles Morales/0LSv-oe80302606.jpg
+Spiderman Miles Morales | images site/Spiderman Miles Morales/0062_miles_1.jpg
+Spiderman Miles Morales | images site/Spiderman Miles Morales/0063_miles_2.jpg
 Spiderman Miles Morales | images site/Spiderman Miles Morales/Spiderman.jpg
 Silent Hill 2 | images site/Silent Hill 2/20241012225454_1.png
 Silent Hill 2 | images site/Silent Hill 2/Screenshot_275v3.png
 Silent Hill 2 | images site/Silent Hill 2/SH2Manequinv3.png
+SCUM | images site/SCUM/0037_marine_1.jpg
+SCUM | images site/SCUM/0040_f7dcd6cc_1.jpg
+SCUM | images site/SCUM/0041_train-ride_1.jpg
+SCUM | images site/SCUM/0042_train-ride_2.jpg
+SCUM | images site/SCUM/0043_train-ride_3.jpg
 Oblivion Remastered | images site/Oblivion Remastered/MicrosoftTeams-image_6.png
 Oblivion Remastered | images site/Oblivion Remastered/OBV.png
 Oblivion Remastered | images site/Oblivion Remastered/OV2.png
@@ -342,9 +345,48 @@ Hellblade 2 | images site/Hellblade 2/HELLBLADE.png
 Dreamcore | images site/Dreamcore/2453060_20260808042832_1.png
 Dreamcore | images site/Dreamcore/2453060_20260808042837_1.png
 Dreamcore | images site/Dreamcore/2453060_20260808051607_1.png
-Dragon's Dogma 2 | images site/Dragon's Dogma 2/WJ_sRneZC936741.jpeg
-Dead Island 2 | images site/Dead Island 2/PnlBNEsY5040694.jpeg
-Dead Island 2 | images site/Dead Island 2/xk5_AZlGt879086 (1).jpeg
+Dragon's Dogma 2 | images site/Dragon's Dogma 2/0082_presence_1.png
+Dragon's Dogma 2 | images site/Dragon's Dogma 2/0085_sphinx_3.png
+Dead Island 2 | images site/Dead Island 2/0058_66-alpine-drive_1.png
+Dead Island 2 | images site/Dead Island 2/0059_66-alpine-drive_2.png
+Dead Island 2 | images site/Dead Island 2/0060_66-alpine-drive_3.png
+Dead Island 2 | images site/Dead Island 2/0061_66-alpine-drive_4.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0004_understanding-judy-alvarez_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0005_understanding-judy-alvarez_2.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0007_the-mox_2.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0008_softsys_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0010_yaiba-kusanagi-ct-3x_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0014_oni-p-b-collection_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0015_oni-p-b-collection_2.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0017_quadra-turbo-r-v-tech_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0020_river-ward-collection_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0021_river-ward-collection_2.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0022_river-ward-collection_3.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0023_ads_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0024_ads_2.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0025_misty_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0026_elegance_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0027_elegance_2.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0028_purple-force_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0029_purple-force_2.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0032_kabuki_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0050_path-explorations-ep-2_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0052_path-explorations-ep-2_3.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0072_2-0_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0075_d8236315_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0076_d8236315_2.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0078_9e99c393_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0079_394d3ac1_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0080_fc7367db_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0081_26d3ed00_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0089_delicate-weapon_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0090_delicate-weapon_2.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0094_never-looking-back_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0095_never-looking-back_2.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0096_liebe-in-stereo_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0097_golden-hour_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0098_golden-hour_2.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0099_golden-hour_3.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/1091500_2591.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/20251013000636_1.jpg
 Cyberpunk 2077 | images site/Cyberpunk 2077/20251013001316_1.jpg
@@ -355,7 +397,6 @@ Cyberpunk 2077 | images site/Cyberpunk 2077/bX2OIrwj0869747 (1).jpeg
 Cyberpunk 2077 | images site/Cyberpunk 2077/cC92f44qp362706 (1).jpeg
 Cyberpunk 2077 | images site/Cyberpunk 2077/Cyberpunk2.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/dfqsmlkdfqsmlkudfqslmkuqsdflkmusdfqlumkqdfs.png
-Cyberpunk 2077 | images site/Cyberpunk 2077/emhqp4F-U094136.jpeg
 Cyberpunk 2077 | images site/Cyberpunk 2077/EXAS.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/fafafazfazfazfaz.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/greenneedle.png
@@ -385,13 +426,8 @@ Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_27072025_185324.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_28092024_140928.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/reworked.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/reworkedsmoke.png
-Cyberpunk 2077 | images site/Cyberpunk 2077/SC1.png
-Cyberpunk 2077 | images site/Cyberpunk 2077/SC2.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/SC3.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/SC4.png
-Cyberpunk 2077 | images site/Cyberpunk 2077/SCREEN1.png
-Cyberpunk 2077 | images site/Cyberpunk 2077/SCREEN2.png
-Cyberpunk 2077 | images site/Cyberpunk 2077/SCREEN3.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/SCREEN5.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/SCREEN6.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/SCREEN8.png
@@ -400,10 +436,15 @@ Cyberpunk 2077 | images site/Cyberpunk 2077/tuhmi.png
 Cyberpunk 2077 | images site/Cyberpunk 2077/ZR-fV3VZL592145.jpeg
 Cyberpunk 2077 | images site/Cyberpunk 2077/_kvApC3TA321578.jpeg
 Baldur's Gate 3 | images site/Baldur's Gate 3/NPWi_4FaR179360.jpeg
-Assetto Corsa | images site/Assetto Corsa/tVuScCRRO752889 (1).jpeg
+Assetto Corsa | images site/Assetto Corsa/0045_angles_1.jpg
+Assetto Corsa | images site/Assetto Corsa/0046_angles_2.jpg
+Assassin's Creed Shadows | images site/Assassin's Creed Shadows/0114_aki_1.jpg
+Assassin's Creed Shadows | images site/Assassin's Creed Shadows/0115_aki_2.jpg
+Assassin's Creed Shadows | images site/Assassin's Creed Shadows/0116_dual_1.jpg
+Assassin's Creed Shadows | images site/Assassin's Creed Shadows/0117_ombr-e_1.jpg
 Assassin's Creed Shadows | images site/Assassin's Creed Shadows/Sans_titre.jpg
-Arknight Endfield | images site/Arknight Endfield/retapé.png
-Arknight Endfield | images site/Arknight Endfield/retapé2.png
+Arknight Endfield | images site/Arknight Endfield/rose.png
+Arknight Endfield | images site/Arknight Endfield/rose2.png
 `;
 
 /* ================================================================
@@ -451,6 +492,61 @@ const SHOTS = parsePhotos(PHOTOS);
 const IRL   = parsePhotos(PHOTOS_IRL);
 const WORKS = parsePhotos(WORK);
 
+/* ---------- mise en page en rangées justifiées (aucun recadrage) ----------
+   Chaque rangée est remplie puis sa hauteur est recalculée pour que la
+   somme des largeurs tombe pile sur la largeur disponible. Les images
+   gardent donc leur ratio exact. */
+function layoutGrid(el){
+  if(!el || el.offsetParent === null) return;      // onglet masqué
+  const figs = [...el.querySelectorAll(".shot")];
+  if(!figs.length) return;
+  const cs   = getComputedStyle(el);
+  const gap  = parseFloat(cs.getPropertyValue("--gap")) || 6;
+  const target = parseFloat(cs.getPropertyValue("--row")) || 400;
+  const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  if(W <= 0) return;
+
+  /* nombre max d'images par rangée — mets 3 si tu veux plus dense */
+  const MAX_PAR_RANGEE = 2;
+  /* hauteur max d'une rangée, pour qu'une rangée de portraits
+     ne prenne pas trois écrans de haut */
+  const maxH = Math.round(window.innerHeight * 0.8);
+
+  let i = 0;
+  while(i < figs.length){
+    const row = []; let sum = 0, h = 0;
+    /* on remplit la rangée : on s'arrête à MAX_PAR_RANGEE, sauf si la
+       rangée serait trop haute (que des portraits) — dans ce cas on
+       ajoute une image de plus, sinon il resterait un trou à droite */
+    while(i < figs.length){
+      const r = parseFloat(figs[i].dataset.r) || 1.5;
+      row.push({el:figs[i], r}); sum += r; i++;
+      h = (W - gap * (row.length - 1)) / sum;
+      if(h > maxH) continue;                       // rangée encore trop haute
+      if(row.length >= MAX_PAR_RANGEE) break;      // quota atteint
+      if(sum * target + gap * (row.length - 1) >= W) break;  // largeur atteinte
+    }
+    const isLast = i >= figs.length;
+    let rowH = Math.min(h, maxH);
+    if(isLast) rowH = Math.min(rowH, target);      // dernière rangée : pas d'étirement
+    row.forEach(it=>{
+      it.el.style.height = rowH + "px";
+      it.el.style.width  = Math.floor(rowH * it.r) + "px";
+    });
+  }
+}
+function layoutAll(){
+  ["grid-galerie","grid-work","grid-photography"].forEach(id=>layoutGrid(document.getElementById(id)));
+}
+let layoutPending = false;
+function scheduleLayout(){
+  if(layoutPending) return;
+  layoutPending = true;
+  requestAnimationFrame(()=>{ layoutPending = false; layoutAll(); });
+}
+window.addEventListener("resize", scheduleLayout);
+window.addEventListener("load", scheduleLayout);
+
 /* ---------- construction des grilles ---------- */
 let currentList = [];           // photos actuellement affichées (pour la lightbox)
 function buildGrid(el, list){
@@ -469,10 +565,8 @@ function buildGrid(el, list){
     img.addEventListener("load", ()=>{
       img.classList.add("loaded");
       if(img.naturalWidth && img.naturalHeight){
-        /* ratio borné : évite qu'un 21:9 ou un format très étroit
-           déséquilibre toute la rangée (léger recadrage sur ces cas) */
-        const r = Math.min(Math.max(img.naturalWidth/img.naturalHeight, 0.72), 2.1);
-        fig.style.setProperty("--r", r.toFixed(4));
+        fig.dataset.r = (img.naturalWidth/img.naturalHeight).toFixed(5);
+        scheduleLayout();
       }
     });
     const cap = document.createElement("figcaption");
@@ -484,6 +578,7 @@ function buildGrid(el, list){
     fig.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();openLb(list,i);} });
     el.append(fig);
   });
+  scheduleLayout();
 }
 
 /* ---------- liste de jeux (vue galerie) ---------- */
@@ -530,6 +625,7 @@ function showTab(name){
   document.querySelectorAll("header nav a").forEach(a=>{
     a.classList.toggle("active", a.dataset.tab===name);
   });
+  scheduleLayout();
 }
 document.querySelectorAll("header nav a").forEach(a=>{
   a.addEventListener("click", e=>{ showTab(a.dataset.tab); });
