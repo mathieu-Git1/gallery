@@ -176,6 +176,27 @@
     max-width:100%;max-height:82vh;object-fit:contain;
     opacity:0;
   }
+  /* lecteur vidéo dans la visionneuse */
+  .lb-video{
+    position:absolute;opacity:0;display:none;
+    width:min(100%, calc(82vh * 16 / 9));
+    aspect-ratio:16/9;
+    background:#000;
+  }
+  .lb-video iframe{width:100%;height:100%;border:0;display:block}
+  /* vignette vidéo dans la grille : pastille lecture */
+  .shot.video img{object-fit:cover}
+  .shot.video::after{
+    content:"";
+    position:absolute;inset:0;margin:auto;
+    width:64px;height:64px;border-radius:50%;
+    background:rgba(10,10,12,.55) no-repeat center;
+    box-shadow:inset 0 0 0 1px rgba(232,230,225,.55);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='24' viewBox='0 0 22 24'%3E%3Cpath fill='%23e8e6e1' d='M2 1l18 11L2 23z'/%3E%3C/svg%3E");
+    pointer-events:none;
+    transition:background-color .18s ease;
+  }
+  .shot.video:hover::after{background-color:rgba(10,10,12,.25)}
   .lightbox.loading{cursor:progress}
   .lightbox.loading .lb-btn{opacity:.3}
   .lb .cap{font-size:.78rem;color:var(--mut);letter-spacing:.04em}
@@ -228,7 +249,7 @@
     <div class="role">Game capture artist</div>
   </div>
   <nav>
-    <a href="#galerie" data-tab="galerie" class="active">Galerie</a>
+    <a href="#galerie" data-tab="galerie" class="active">Gallery</a>
     <a href="#work" data-tab="work">Work</a>
     <a href="#photography" data-tab="photography">Photography</a>
     <button id="aboutBtn">About</button>
@@ -240,7 +261,7 @@
 <div class="wrap" id="view-galerie">
   <aside id="gameList" aria-label="Jeux"></aside>
   <div class="gallery-zone">
-    <main class="grid" id="grid-galerie" aria-label="Galerie"></main>
+    <main class="grid" id="grid-galerie" aria-label="Gallery"></main>
   </div>
 </div>
 
@@ -275,6 +296,7 @@
     </ul>
     <h2>Contact</h2>
     <div class="links">
+      <a href="ARMAND Mathieu - Resume.pdf" target="_blank" rel="noopener">My resume ↗</a>
       <a href="mailto:mathieuarmand988@gmail.com">mathieuarmand988@gmail.com</a>
       <a href="https://www.picashot.co/mathieu" target="_blank" rel="noopener">Picashot ↗</a>
       <a href="https://twitter.com/manifuiqe" target="_blank" rel="noopener">Twitter ↗</a>
@@ -289,6 +311,9 @@
     <div class="lb-stage">
       <img id="lbImgA" src="" alt="">
       <img id="lbImgB" src="" alt="">
+      <div class="lb-video" id="lbVideo">
+        <iframe id="lbFrame" title="Vidéo" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+      </div>
     </div>
     <div class="cap" id="lbCap"></div>
   </div>
@@ -319,10 +344,17 @@
    - La liste des jeux à gauche se construit toute seule.
    - Lien = URL web OU fichier local (dossier images/ à côté
      de index.html, ex: images/Cyberpunk 2077/alter.jpg)
+   🎬 VIDÉOS : colle simplement un lien YouTube à la place du chemin
+   d'image. La vignette et la lecture se font toutes seules.
+
+       Cyberpunk 2077 | https://youtu.be/XXXXXXXXXXX
+       camera work reel | Cyberpunk 2077 | https://youtu.be/XXXXXXXXXXX
+
    - Lignes vides et lignes commençant par # : ignorées.
    - Après modif : re-glisse le dossier complet dans Netlify.
    ================================================================ */
 const PHOTOS = `
+Session | https://www.youtube.com/watch?v=S3UD0sXQ57o
 Hellblade 2 | images site/Hellblade 2/hb2.png
 Hellblade 2 | images site/Hellblade 2/hb3.png
 Hellblade 2 | images site/Hellblade 2/hb4.png
@@ -472,9 +504,27 @@ Arknight Endfield | images site/Arknight Endfield/rose2.png
    ================================================================ */
 const PHOTOS_IRL = `
 
-# exemple :
-# ruelle d'Osaka | street | images/irl/osaka-ruelle.jpg
-# street | images/irl/sans-titre.jpg
+
+Osaka | images site/irl/DSC00792.png
+Osaka | images site/irl/DSC00859.png
+Osaka | images site/irl/DSC00888_1.png
+Osaka | images site/irl/DSC00990_2.png
+Osaka | images site/irl/DSC01090.png
+Osaka | images site/irl/DSC01203_1.png
+Osaka | images site/irl/DSC01209_1.png
+Osaka | images site/irl/DSC01358_2.png
+Osaka | images site/irl/DSC01366_1.png
+Osaka | images site/irl/DSC01454.png
+Osaka | images site/irl/DSC01463.png
+Osaka  | images site/irl/DSC01476_1.png
+Osaka  | images site/irl/DSC01583_1.png
+Osaka  | images site/irl/DSC01736_2.png
+Osaka  | images site/irl/DSC01835.png
+Osaka  | images site/irl/DSC01837.png
+Osaka  | images site/irl/DSC01870.png
+Osaka  | images site/irl/DSC01882.png
+Osaka  | images site/irl/DSC02118_1.png
+
 
 `;
 
@@ -485,12 +535,19 @@ const PHOTOS_IRL = `
    ================================================================ */
 const WORK = `
 
-# exemple :
-# key art ref 04 | Cyberpunk 2077 — Virtuos | images/work/cp2077-keyart-04.jpg
+Photomode UI Icons 1 | Cyberpunk 2077 — Virtuos | images site/work/Cyberpunk 2077/Cheri_V1.png
+Photomode UI Icons 2 | Cyberpunk 2077 — Virtuos | images site/work/Cyberpunk 2077/Ozob_V1.png
+Photomode UI Icons 3 | Cyberpunk 2077 — Virtuos | images site/work/Cyberpunk 2077/Rachel_V1.1.png
+Patch Note Picture | Cyberpunk 2077 — Virtuos | images site/work/Cyberpunk 2077/Photo patch 2.png
 
 `;
 /* ============== NE RIEN TOUCHER EN DESSOUS ====================== */
 
+/* extrait l'identifiant d'un lien YouTube (youtu.be, /watch?v=, /shorts/, /embed/) */
+function ytId(url){
+  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{6,})/i);
+  return m ? m[1] : null;
+}
 function parsePhotos(src){
   return src.split("\n").map(l=>l.trim()).filter(l=>l && !l.startsWith("#")).map(l=>{
     const fav = l.startsWith("*");
@@ -500,7 +557,18 @@ function parsePhotos(src){
     return p.length >= 3
       ? {title:p[0], game:p[1]||"", src:p[2]||"", fav}
       : {title:"",   game:p[0]||"", src:p[1]||"", fav};
-  }).filter(s=>s.src);
+  }).filter(s=>s.src).map(s=>{
+    /* une ligne dont le lien est une vidéo YouTube devient une vignette
+       cliquable : l'aperçu vient de YouTube, la lecture se fait dans la
+       visionneuse */
+    const id = ytId(s.src);
+    if(id){
+      s.video = id;
+      s.src   = "https://img.youtube.com/vi/" + id + "/maxresdefault.jpg";
+      s.fallback = "https://img.youtube.com/vi/" + id + "/mqdefault.jpg";
+    }
+    return s;
+  });
 }
 /* légende : "titre — jeu" si titre, sinon juste le jeu */
 function caption(s, sep){
@@ -575,6 +643,7 @@ function buildGrid(el, list){
     fig.tabIndex = 0;
     fig.setAttribute("role","button");
     fig.setAttribute("aria-label", caption(s, " — "));
+    if(s.video){ fig.classList.add("video"); fig.dataset.r = (16/9).toFixed(5); }
     const img = document.createElement("img");
     img.loading = i < 12 ? "eager" : "lazy";
     img.decoding = "async";
@@ -582,11 +651,13 @@ function buildGrid(el, list){
     img.src = s.src;
     img.addEventListener("load", ()=>{
       img.classList.add("loaded");
-      if(img.naturalWidth && img.naturalHeight){
+      if(!s.video && img.naturalWidth && img.naturalHeight){
         fig.dataset.r = (img.naturalWidth/img.naturalHeight).toFixed(5);
         scheduleLayout();
       }
     });
+    /* certaines vidéos n'ont pas d'aperçu haute définition */
+    if(s.fallback) img.addEventListener("error", ()=>{ img.src = s.fallback; }, {once:true});
     const cap = document.createElement("figcaption");
     cap.innerHTML = s.title
       ? s.title + ' <span class="game">— ' + s.game + "</span>"
@@ -702,6 +773,37 @@ function fadeTo(el, to, duration, delay){
   ).finished.catch(()=>{});
 }
 
+const lbVideo = document.getElementById("lbVideo");
+const lbFrame = document.getElementById("lbFrame");
+
+function stopVideo(){
+  lbFrame.removeAttribute("src");
+  lbVideo.style.display = "none";
+  lbVideo.style.opacity = 0;
+}
+
+/* affiche la photo ou la vidéo demandée, avec fondu entrant */
+async function showMedia(s, token){
+  if(s.video){
+    lbFront.style.opacity = 0;
+    lbBack.style.opacity  = 0;
+    lbFrame.src = "https://www.youtube-nocookie.com/embed/" + s.video + "?autoplay=1&rel=0";
+    lbVideo.style.display = "block";
+    lbVideo.style.opacity = 0;
+    await fadeTo(lbVideo, 1, FADE_IN);
+  }else{
+    stopVideo();
+    lbBack.src = s.src;
+    lbBack.alt = caption(s, " — ");
+    lbBack.style.opacity = 0;
+    await fadeTo(lbBack, 1, FADE_IN);
+    if(token !== lbToken) return;
+    const tmp = lbFront; lbFront = lbBack; lbBack = tmp;   // échange des calques
+    lbBack.style.opacity = 0;
+    lbBack.removeAttribute("src");
+  }
+}
+
 async function openLb(list, i){
   currentList = list; cur = i;
   const s = currentList[cur];
@@ -711,20 +813,19 @@ async function openLb(list, i){
   setCaption(s);
   lbFront.style.opacity = 0;
   lbBack.style.opacity  = 0;
+  stopVideo();
   lb.classList.add("loading");
   lb.showModal();
   await preload(s.src);
   if(token !== lbToken) return;
   lb.classList.remove("loading");
-  lbFront.src = s.src;
-  lbFront.alt = caption(s, " — ");
-  fadeTo(lbFront, 1, FADE_IN);
+  await showMedia(s, token);
   lbBusy = false;
   prefetchNeighbours();
 }
 
-/* Fondu séquentiel : l'image en cours s'efface entièrement, PUIS la
-   nouvelle apparaît. Les deux ne se chevauchent jamais. */
+/* Fondu séquentiel : le média en cours s'efface entièrement, PUIS le
+   suivant apparaît. Les deux ne se chevauchent jamais. */
 async function step(d){
   if(lbBusy || currentList.length < 2) return;
   const next = (cur + d + currentList.length) % currentList.length;
@@ -734,29 +835,21 @@ async function step(d){
   lbBusy = true;
   lb.classList.add("loading");
 
-  await preload(s.src);                 // l'image actuelle reste affichée
+  await preload(s.src);                 // l'aperçu reste affiché pendant ce temps
   if(token !== lbToken) return;
   lb.classList.remove("loading");
 
-  /* 1 · l'image en cours disparaît complètement */
-  await fadeTo(lbFront, 0, FADE_OUT);
+  /* 1 · ce qui est affiché disparaît complètement */
+  const sortant = (lbVideo.style.display === "block") ? lbVideo : lbFront;
+  await fadeTo(sortant, 0, FADE_OUT);
   if(token !== lbToken) return;
+  if(sortant === lbVideo) stopVideo();  // coupe le son de la vidéo quittée
 
-  /* 2 · une fois l'écran vide, on bascule sur la nouvelle */
-  lbBack.src = s.src;
-  lbBack.alt = caption(s, " — ");
-  lbBack.style.opacity = 0;
+  /* 2 · bascule, puis 3 · fondu entrant */
   cur = next;
   setCaption(s);
-
-  /* 3 · elle apparaît à son tour */
-  await fadeTo(lbBack, 1, FADE_IN);
+  await showMedia(s, token);
   if(token !== lbToken) return;
-
-  /* échange des rôles : le calque arrivé devient le calque visible */
-  const tmp = lbFront; lbFront = lbBack; lbBack = tmp;
-  lbBack.style.opacity = 0;
-  lbBack.removeAttribute("src");
 
   lbBusy = false;
   prefetchNeighbours();
@@ -769,7 +862,7 @@ lb.addEventListener("keydown", e=>{
   if(e.key==="ArrowLeft"){ e.preventDefault(); step(-1); }
   if(e.key==="ArrowRight"){ e.preventDefault(); step(1); }
 });
-lb.addEventListener("close", ()=>{ lbToken++; lbBusy = false; lb.classList.remove("loading"); });
+lb.addEventListener("close", ()=>{ lbToken++; lbBusy = false; lb.classList.remove("loading"); stopVideo(); });
 
 /* swipe tactile dans la lightbox (tel / tablette) */
 let touchX = null;
