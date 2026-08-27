@@ -47,7 +47,12 @@
     text-transform:uppercase;
   }
   .role{color:var(--mut);font-size:.8rem;letter-spacing:.04em}
-  header nav{margin-left:auto;display:flex;gap:1.5rem;font-size:.8rem;flex-wrap:wrap}
+  .nav-wrap{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:.3rem}
+  header nav{display:flex;gap:1.5rem;font-size:.8rem;flex-wrap:wrap}
+  .tab-desc{
+    color:var(--mut);font-size:.72rem;letter-spacing:.02em;
+    text-align:right;max-width:42ch;min-height:1.2em;
+  }
   header nav a,header nav button{
     color:var(--mut);text-decoration:none;background:none;border:0;
     font:inherit;font-size:.8rem;cursor:pointer;padding:0;
@@ -224,7 +229,9 @@
   }
   @media (max-width:700px){
     header{padding-bottom:1rem}
-    header nav{margin-left:0;width:100%;gap:1.2rem}
+    .nav-wrap{margin-left:0;width:100%;align-items:flex-start}
+    header nav{width:100%;gap:1.2rem}
+    .tab-desc{text-align:left}
     .wrap{display:block}
     aside{
       position:static;max-height:none;width:100%;
@@ -248,13 +255,15 @@
     <div class="name">Mathieu</div>
     <div class="role">Game capture artist</div>
   </div>
-  <nav>
-    <a href="#galerie" data-tab="galerie" class="active">Gallery</a>
-    <a href="#work" data-tab="work">Work</a>
-    <a href="#photography" data-tab="photography">Photography</a>
-    <button id="aboutBtn">About</button>
-    <button id="contactBtn">Contact</button>
-  </nav>
+  <div class="nav-wrap">
+    <nav>
+      <a href="#galerie" data-tab="galerie" class="active">Gallery</a>
+      <a href="#work" data-tab="work">Work</a>
+      <a href="#photography" data-tab="photography">Photography</a>
+      <button id="aboutBtn">About</button>
+    </nav>
+    <div class="tab-desc" id="tabDesc"></div>
+  </div>
 </header>
 
 <!-- ===================== VUE GALERIE ===================== -->
@@ -706,6 +715,13 @@ buildGrid(document.getElementById("grid-work"), WORKS);
 
 /* ---------- navigation par tabs ---------- */
 const tabs = {galerie:"view-galerie", work:"view-work", photography:"view-photography"};
+/* ---- phrase affichée sous les onglets — modifie les textes ici ---- */
+const TAB_DESC = {
+  galerie:     "Personal in-engine photography.",
+  work:        "Capture work produced for clients.",
+  photography: "Personal IRL Photographs."
+};
+
 function showTab(name){
   if(!tabs[name]) name = "galerie";
   Object.entries(tabs).forEach(([k,id])=>{
@@ -714,6 +730,7 @@ function showTab(name){
   document.querySelectorAll("header nav a").forEach(a=>{
     a.classList.toggle("active", a.dataset.tab===name);
   });
+  document.getElementById("tabDesc").textContent = TAB_DESC[name] || "";
   scheduleLayout();
 }
 document.querySelectorAll("header nav a").forEach(a=>{
@@ -725,7 +742,6 @@ showTab(location.hash.slice(1));
 /* ---------- popup About / Contact ---------- */
 const aboutPopup = document.getElementById("aboutPopup");
 document.getElementById("aboutBtn").onclick = ()=>aboutPopup.showModal();
-document.getElementById("contactBtn").onclick = ()=>aboutPopup.showModal();
 document.getElementById("aboutClose").onclick = ()=>aboutPopup.close();
 aboutPopup.addEventListener("click", e=>{ if(e.target===aboutPopup) aboutPopup.close(); });
 
@@ -766,11 +782,22 @@ const FADE_IN  = 320;   // apparition de la nouvelle (ms)
 
 /* fondu piloté en JS : insensible au réglage système "réduire les animations" */
 function fadeTo(el, to, duration, delay){
-  el.style.opacity = to;
+  const from = getComputedStyle(el).opacity;
+  el.getAnimations().forEach(a=>a.cancel());   // sinon l'ancienne animation
+  el.style.opacity = to;                       // continue d'imposer son opacité
   return el.animate(
-    [{opacity: getComputedStyle(el).opacity}, {opacity: to}],
+    [{opacity: from}, {opacity: to}],
     {duration, delay: delay || 0, easing: "ease", fill: "both"}
   ).finished.catch(()=>{});
+}
+
+/* remet un calque à zéro : plus d'image, plus d'alt (sinon le navigateur
+   affiche l'icône "image cassée" avec le texte alternatif) */
+function resetLayer(el){
+  el.getAnimations().forEach(a=>a.cancel());
+  el.style.opacity = 0;
+  el.removeAttribute("src");
+  el.removeAttribute("alt");
 }
 
 const lbVideo = document.getElementById("lbVideo");
@@ -785,8 +812,8 @@ function stopVideo(){
 /* affiche la photo ou la vidéo demandée, avec fondu entrant */
 async function showMedia(s, token){
   if(s.video){
-    lbFront.style.opacity = 0;
-    lbBack.style.opacity  = 0;
+    resetLayer(lbFront);
+    resetLayer(lbBack);
     lbFrame.src = "https://www.youtube-nocookie.com/embed/" + s.video + "?autoplay=1&rel=0";
     lbVideo.style.display = "block";
     lbVideo.style.opacity = 0;
@@ -799,8 +826,7 @@ async function showMedia(s, token){
     await fadeTo(lbBack, 1, FADE_IN);
     if(token !== lbToken) return;
     const tmp = lbFront; lbFront = lbBack; lbBack = tmp;   // échange des calques
-    lbBack.style.opacity = 0;
-    lbBack.removeAttribute("src");
+    resetLayer(lbBack);
   }
 }
 
@@ -811,8 +837,8 @@ async function openLb(list, i){
   const token = ++lbToken;
   lbBusy = true;
   setCaption(s);
-  lbFront.style.opacity = 0;
-  lbBack.style.opacity  = 0;
+  resetLayer(lbFront);
+  resetLayer(lbBack);
   stopVideo();
   lb.classList.add("loading");
   lb.showModal();
@@ -862,7 +888,7 @@ lb.addEventListener("keydown", e=>{
   if(e.key==="ArrowLeft"){ e.preventDefault(); step(-1); }
   if(e.key==="ArrowRight"){ e.preventDefault(); step(1); }
 });
-lb.addEventListener("close", ()=>{ lbToken++; lbBusy = false; lb.classList.remove("loading"); stopVideo(); });
+lb.addEventListener("close", ()=>{ lbToken++; lbBusy = false; lb.classList.remove("loading"); stopVideo(); resetLayer(lbFront); resetLayer(lbBack); });
 
 /* swipe tactile dans la lightbox (tel / tablette) */
 let touchX = null;
