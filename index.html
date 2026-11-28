@@ -106,8 +106,6 @@ body:has(.gd:hover) .cap .in{transform:translateX(14px)}
 </style>
 </head>
 <body>
-<header class="top"><div><strong>Mathieu Armand</strong><span>Pick a portfolio</span></div></header>
-
 <main class="split">
   <a class="side gd" href="design.html" aria-label="Game Designer portfolio">
     <canvas class="drops" id="drops" aria-hidden="true"></canvas>
@@ -139,7 +137,7 @@ body:has(.gd:hover) .cap .in{transform:translateX(14px)}
 {
 /* Background of the capture side: one of your gallery shots.
    Change the path to any image in your "images site" folder. */
-const SHOT = "images site/Cyberpunk 2077/0097_golden-hour_1.png";
+const SHOT = "images site/Cyberpunk 2077/photomode_15062026_012800.png";
 const img = new Image();
 img.onload = () => { document.getElementById("shot").style.backgroundImage = `url("${encodeURI(SHOT)}")`; };
 img.src = encodeURI(SHOT);
