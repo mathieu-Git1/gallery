@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathieu — Game Capture Artist</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="description" content="Game capture artist. Screenshot galleries from various games. Available for freelance capture work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,500;125,700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e0e10;
+    --ink:#e8e6e1;
+    --mut:#8a8782;
+    --line:#232326;
+    --card:#151517;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Mono",monospace;
+    font-size:14px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  ::selection{background:var(--ink);color:var(--bg)}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  /* ---------- header ---------- */
+  header{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 2rem;
+    padding:2rem clamp(1rem,4vw,3rem) 1.2rem;
+  }
+  .name{
+    font-family:"Archivo",sans-serif;
+    font-weight:700;
+    font-size:clamp(1.4rem,3vw,2rem);
+    letter-spacing:.12em;
+    text-transform:uppercase;
+  }
+  .role{color:var(--mut);font-size:.8rem;letter-spacing:.04em}
+  .switch{color:var(--mut);text-decoration:none;border-bottom:1px solid var(--line)}
+  .switch:hover{color:var(--ink);border-bottom-color:var(--ink)}
+  .nav-wrap{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:.3rem}
+  header nav{display:flex;gap:1.5rem;font-size:.8rem;flex-wrap:wrap}
+  .tab-desc{
+    color:var(--mut);font-size:.72rem;letter-spacing:.02em;
+    text-align:right;max-width:42ch;min-height:1.2em;
+  }
+  header nav a,header nav button{
+    color:var(--mut);text-decoration:none;background:none;border:0;
+    font:inherit;font-size:.8rem;cursor:pointer;padding:0;
+  }
+  header nav a:hover,header nav button:hover{color:var(--ink)}
+  header nav .active{color:var(--ink);border-bottom:1px solid var(--ink)}
+
+  /* ---------- layout galerie : liste de jeux + grille ---------- */
+  .wrap{display:flex;align-items:flex-start;border-top:1px solid var(--line)}
+  aside{
+    flex:0 0 clamp(190px,20vw,290px);
+    position:sticky;top:0;
+    max-height:100vh;overflow-y:auto;
+    padding:1.5rem clamp(1rem,2vw,2rem);
+  }
+  aside button{
+    display:flex;align-items:baseline;justify-content:space-between;gap:.7rem;
+    width:100%;text-align:left;
+    font:inherit;font-size:.8rem;letter-spacing:.03em;line-height:1.35;
+    color:var(--mut);background:none;border:0;cursor:pointer;
+    padding:.32rem 0;
+    overflow-wrap:anywhere;
+  }
+  aside button:hover{color:var(--ink)}
+  aside button.active{color:var(--ink)}
+  aside button .count{color:var(--mut);opacity:.6;font-size:.7rem;flex:0 0 auto}
+  aside .sep{border-top:1px solid var(--line);margin:.7rem 0}
+
+  .gallery-zone{flex:1;min-width:0}
+  .grid{
+    --row:440px;          /* hauteur des rangées (desktop) */
+    --gap:6px;
+    display:flex;flex-wrap:wrap;
+    gap:var(--gap);
+    padding:var(--gap);
+    align-content:flex-start;
+  }
+  .grid::after{content:"";display:none}
+  .shot{
+    position:relative;
+    height:var(--row);
+    flex:0 0 auto;
+    border:0;padding:0;background:var(--card);
+    overflow:hidden;
+    cursor:zoom-in;
+    box-shadow:inset 0 0 0 1px rgba(232,230,225,.14);
+    transition:box-shadow .18s ease;
+  }
+  .shot:hover,.shot:focus-visible{box-shadow:inset 0 0 0 1px rgba(232,230,225,.45)}
+  .shot img{
+    display:block;width:100%;height:100%;
+    object-fit:cover;
+    opacity:0;transition:opacity .5s ease;
+  }
+  .shot img.loaded{opacity:1}
+  .shot figcaption{
+    position:absolute;inset:auto 0 0 0;
+    padding:1.6rem .9rem .7rem;
+    font-size:.72rem;letter-spacing:.04em;color:var(--ink);
+    background:linear-gradient(to top,rgba(10,10,12,.85),rgba(10,10,12,0));
+    opacity:0;transition:opacity .2s ease;
+    text-align:left;
+  }
+  .shot figcaption .game{color:var(--mut)}
+  .shot:hover figcaption,.shot:focus-visible figcaption{opacity:1}
+
+  /* ---------- popup About ---------- */
+  dialog.about{
+    border:0;padding:0;
+    background:transparent;
+    color:var(--ink);
+    width:100vw;height:100vh;max-width:100vw;max-height:100vh;
+  }
+  dialog.about::backdrop{background:rgba(8,8,10,.82);backdrop-filter:blur(4px)}
+  .about-box{
+    position:relative;
+    width:min(560px,92vw);
+    max-height:86vh;overflow-y:auto;
+    margin:6vh auto 0;
+    background:rgba(14,14,16,.92);
+    border:1px solid var(--line);
+    padding:2.5rem 2rem 2rem;
+  }
+  .about-box h2{
+    font-family:"Archivo",sans-serif;font-weight:500;
+    font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--mut);margin:1.6rem 0 .6rem;
+  }
+  .about-box h2:first-of-type{margin-top:0}
+  .about-box p{max-width:56ch}
+  .about-box ul{list-style:none}
+  .about-box li{margin-bottom:.4rem}
+  .award-year{color:var(--mut)}
+  .about-box .links{display:flex;flex-direction:column;gap:.4rem}
+  .about-box .links a{color:var(--mut);text-decoration:none}
+  .about-box .links a:hover{color:var(--ink)}
+  .about-close{
+    position:absolute;top:.7rem;right:.9rem;
+    font:inherit;font-size:1rem;color:var(--mut);
+    background:none;border:0;cursor:pointer;padding:.3rem;
+  }
+  .about-close:hover{color:var(--ink)}
+  .fineprint{color:var(--mut);font-size:.7rem;margin-top:1.6rem}
+
+  /* ---------- lightbox ---------- */
+  dialog.lightbox{
+    border:0;padding:0;background:rgba(8,8,10,.96);
+    color:var(--ink);
+    width:100vw;height:100vh;max-width:100vw;max-height:100vh;
+  }
+  dialog.lightbox::backdrop{background:rgba(8,8,10,.96)}
+  .lb{
+    width:100%;height:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:.8rem;padding:2rem;
+  }
+  .lb-stage{
+    position:relative;width:100%;flex:1;
+    display:flex;align-items:center;justify-content:center;
+    min-height:0;
+  }
+  /* le fondu est piloté en JS (Web Animations) et non en CSS : il reste
+     donc actif même si le système est réglé sur "réduire les animations" */
+  .lb-stage img{
+    position:absolute;
+    max-width:100%;max-height:82vh;object-fit:contain;
+    opacity:0;
+  }
+  /* lecteur vidéo dans la visionneuse */
+  .lb-video{
+    position:absolute;opacity:0;display:none;
+    width:min(100%, calc(82vh * 16 / 9));
+    aspect-ratio:16/9;
+    background:#000;
+  }
+  .lb-video iframe{width:100%;height:100%;border:0;display:block}
+  /* vignette vidéo dans la grille : pastille lecture */
+  .shot.video img{object-fit:cover}
+  .shot.video::after{
+    content:"";
+    position:absolute;inset:0;margin:auto;
+    width:64px;height:64px;border-radius:50%;
+    background:rgba(10,10,12,.55) no-repeat center;
+    box-shadow:inset 0 0 0 1px rgba(232,230,225,.55);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='24' viewBox='0 0 22 24'%3E%3Cpath fill='%23e8e6e1' d='M2 1l18 11L2 23z'/%3E%3C/svg%3E");
+    pointer-events:none;
+    transition:background-color .18s ease;
+  }
+  .shot.video:hover::after{background-color:rgba(10,10,12,.25)}
+  .lightbox.loading{cursor:progress}
+  .lightbox.loading .lb-btn{opacity:.3}
+  .lb .cap{font-size:.78rem;color:var(--mut);letter-spacing:.04em}
+  .lb .cap b{color:var(--ink);font-weight:500}
+  .lb-btn{
+    position:fixed;top:50%;transform:translateY(-50%);
+    font:inherit;font-size:1.4rem;color:var(--mut);
+    background:none;border:0;cursor:pointer;padding:1rem;
+  }
+  .lb-btn:hover{color:var(--ink)}
+  #lbPrev{left:.5rem}#lbNext{right:.5rem}
+  #lbClose{position:fixed;top:1rem;right:1.2rem;transform:none;font-size:1.1rem}
+
+  .hidden{display:none!important}
+
+  /* ---------- responsive tablette / téléphone ---------- */
+  @media (max-width:1500px){
+    .grid{--row:380px}
+  }
+  @media (max-width:1200px){
+    .grid{--row:320px}
+  }
+  @media (max-width:900px){
+    .grid{--row:260px}
+  }
+  @media (max-width:700px){
+    header{padding-bottom:1rem}
+    .nav-wrap{margin-left:0;width:100%;align-items:flex-start}
+    header nav{width:100%;gap:1.2rem}
+    .tab-desc{text-align:left}
+    .wrap{display:block}
+    aside{
+      position:static;max-height:none;width:100%;
+      display:flex;gap:.2rem .9rem;flex-wrap:nowrap;overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+      padding:.8rem 1rem;border-bottom:1px solid var(--line);
+    }
+    aside button{width:auto;white-space:nowrap;overflow-wrap:normal;padding:.3rem .2rem;justify-content:flex-start;gap:.35rem}
+    aside .sep{border-top:0;border-left:1px solid var(--line);margin:0 .3rem;flex:0 0 1px}
+    .grid{--row:190px;--gap:4px}
+    .lb{padding:1rem}
+    .lb img{max-height:74vh}
+    .about-box{margin-top:3vh;padding:2.2rem 1.2rem 1.5rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <a class="name" href="index.html" style="text-decoration:none" title="All portfolios">Mathieu</a>
+    <div class="role">Game capture artist · <a class="switch" href="design.html">Game designer portfolio →</a></div>
+  </div>
+  <div class="nav-wrap">
+    <nav>
+      <a href="#galerie" data-tab="galerie" class="active">Gallery</a>
+      <a href="#work" data-tab="work">Work</a>
+      <a href="#photography" data-tab="photography">Photography</a>
+      <button id="aboutBtn">About</button>
+    </nav>
+    <div class="tab-desc" id="tabDesc"></div>
+  </div>
+</header>
+
+<!-- ===================== VUE GALERIE ===================== -->
+<div class="wrap" id="view-galerie">
+  <aside id="gameList" aria-label="Jeux"></aside>
+  <div class="gallery-zone">
+    <main class="grid" id="grid-galerie" aria-label="Gallery"></main>
+  </div>
+</div>
+
+<!-- ===================== VUE WORK ===================== -->
+<div class="wrap hidden" id="view-work">
+  <div class="gallery-zone">
+    <main class="grid" id="grid-work" aria-label="Work"></main>
+  </div>
+</div>
+
+<!-- ===================== VUE PHOTOGRAPHY ===================== -->
+<div class="wrap hidden" id="view-photography">
+  <div class="gallery-zone">
+    <main class="grid" id="grid-photography" aria-label="Photography"></main>
+  </div>
+</div>
+
+<!-- ===================== POPUP ABOUT ===================== -->
+<dialog class="about" id="aboutPopup" aria-label="About">
+  <div class="about-box">
+    <button class="about-close" id="aboutClose" aria-label="Fermer">✕</button>
+    <h2>About</h2>
+    <p>Game capture artist shooting in-engine since 2019, with a AAA development background:
+    three years as a game designer at Virtuos (Cyberpunk 2077 patches 2.2 to 2.5,
+    The Elder Scrolls IV: Oblivion Remastered), including work on the rework of
+    Cyberpunk 2077's photo mode. Available for freelance capture work: marketing stills,
+    store assets, key art references and photo-mode showcases.</p>
+    <h2>Awards</h2>
+    <ul>
+      <li>Best RPG Photomode <span class="award-year">— Photomode Awards 2024</span></li>
+      <li>Best RPG Photomode <span class="award-year">— Photomode Awards 2025</span></li>
+    </ul>
+    <h2>Contact</h2>
+    <div class="links">
+      <a href="ARMAND Mathieu - Resume.pdf" target="_blank" rel="noopener">My resume ↗</a>
+      <a href="mailto:mathieuarmand988@gmail.com">mathieuarmand988@gmail.com</a>
+      <a href="https://www.picashot.co/mathieu" target="_blank" rel="noopener">Picashot ↗</a>
+    </div>
+    <div class="fineprint">All captures shot in-engine. Game content © their respective publishers.</div>
+  </div>
+</dialog>
+
+<!-- ===================== LIGHTBOX ===================== -->
+<dialog class="lightbox" id="lightbox" aria-label="Image viewer">
+  <div class="lb">
+    <div class="lb-stage">
+      <img id="lbImgA" src="" alt="">
+      <img id="lbImgB" src="" alt="">
+      <div class="lb-video" id="lbVideo">
+        <iframe id="lbFrame" title="Vidéo" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+      </div>
+    </div>
+    <div class="cap" id="lbCap"></div>
+  </div>
+  <button class="lb-btn" id="lbPrev" aria-label="Image précédente">‹</button>
+  <button class="lb-btn" id="lbNext" aria-label="Image suivante">›</button>
+  <button class="lb-btn" id="lbClose" aria-label="Fermer">✕</button>
+</dialog>
+
+<script>
+/* ================================================================
+   TES PHOTOS DE JEUX — une ligne par photo, format :
+
+       titre | jeu | lien de l'image
+
+   TITRE FACULTATIF : si tu n'as pas envie d'en mettre, écris juste
+
+       jeu | lien de l'image
+
+   et la légende n'affichera que le nom du jeu.
+
+   ⭐ FAVORIS : mets une étoile * au début de la ligne pour que la
+   photo apparaisse AUSSI dans "Gallery" (la sélection affichée en
+   premier). Elle reste visible dans la page de son jeu.
+
+       * alter | Cyberpunk 2077 | images/Cyberpunk 2077/alter.jpg
+       * Cyberpunk 2077 | images/Cyberpunk 2077/sans-titre.jpg
+
+   - La liste des jeux à gauche se construit toute seule.
+   - Lien = URL web OU fichier local (dossier images/ à côté
+     de index.html, ex: images/Cyberpunk 2077/alter.jpg)
+   🎬 VIDÉOS : colle simplement un lien YouTube à la place du chemin
+   d'image. La vignette et la lecture se font toutes seules.
+
+       Cyberpunk 2077 | https://youtu.be/XXXXXXXXXXX
+       camera work reel | Cyberpunk 2077 | https://youtu.be/XXXXXXXXXXX
+
+   - Lignes vides et lignes commençant par # : ignorées.
+   - Après modif : re-glisse le dossier complet dans Netlify.
+   ================================================================ */
+const PHOTOS = `
+Session | https://www.youtube.com/watch?v=S3UD0sXQ57o
+GTA VI | images site/GTA VI/1a1efdfa0ca39-screenshotUrl.jpg
+GTA VI | images site/GTA VI/1a1efea54cc41-screenshotUrl.jpg
+GTA VI | images site/GTA VI/1a1f057680a71-screenshotUrl.jpg
+GTA VI | images site/GTA VI/1a2035d852a36-screenshotUrl.jpg
+GTA VI | images site/GTA VI/1a21de12d2489-screenshotUrl.jpg
+GTA VI | images site/GTA VI/1a21de14cee64-screenshotUrl.jpg
+GTA VI | images site/GTA VI/1a21de15fe049-screenshotUrl.jpg
+GTA VI | images site/GTA VI/1a21de18b5e80-screenshotUrl.jpg
+GTA VI | images site/GTA VI/1a21de19df446-screenshotUrl.jpg
+Hellblade 2 | images site/Hellblade 2/hb2.png
+Hellblade 2 | images site/Hellblade 2/hb3.png
+Hellblade 2 | images site/Hellblade 2/hb4.png
+Hellblade 2 | images site/Hellblade 2/hb6.png
+Hellblade 2 | images site/Hellblade 2/hb7.png
+Hellblade 2 | images site/Hellblade 2/HELLBLADE.png
+Where Winds Meet | images site/Where Winds Meet/2025111754941.png
+Where Winds Meet | images site/Where Winds Meet/2025111815139.png
+UE5 Matrix Demo | images site/UE5 Matrix Demo/0057_contact_1.jpg
+UE5 | images site/UE5/HighresScreenshot_2026.02.07-02.40.26.png
+Silent Hill 2 | images site/Silent Hill 2/20241012225454_1.png
+Silent Hill 2 | images site/Silent Hill 2/Screenshot_275v3.png
+Silent Hill 2 | images site/Silent Hill 2/SH2Manequinv3.png
+Arknight Endfield | images site/Arknight Endfield/rose.png
+Arknight Endfield | images site/Arknight Endfield/rose2.png
+Arknight Endfield | images site/Arknight Endfield/rouge.png
+Arknight Endfield | images site/Arknight Endfield/plafond.png
+Oblivion Remastered | images site/Oblivion Remastered/MicrosoftTeams-image_6.png
+Oblivion Remastered | images site/Oblivion Remastered/OBV.png
+Oblivion Remastered | images site/Oblivion Remastered/OV2.png
+Mafia The Old Country | images site/Mafia The Old Country/1941540_20251218225546_1.png
+Mafia The Old Country | images site/Mafia The Old Country/1941540_20251218225937_1.png
+Mafia The Old Country | images site/Mafia The Old Country/1941540_20251218234044_1.png
+Mafia The Old Country | images site/Mafia The Old Country/1941540_20251218234619_1.png
+Mafia The Old Country | images site/Mafia The Old Country/1941540_20251219000245_1.png
+Mafia The Old Country | images site/Mafia The Old Country/1941540_20251219004229_1.png
+Mafia The Old Country | images site/Mafia The Old Country/1941540_20251219211641_1.png
+Mafia The Old Country | images site/Mafia The Old Country/1941540_20251219212004_1.png
+Lushfoil Photography Sim | images site/Lushfoil Photography Sim/Castle Rock Beach, West Australia 1.png
+Lushfoil Photography Sim | images site/Lushfoil Photography Sim/Castle Rock Beach, West Australia 2.png
+Lushfoil Photography Sim | images site/Lushfoil Photography Sim/IMG_0048.png
+Lushfoil Photography Sim | images site/Lushfoil Photography Sim/IMG_0050.png
+Lushfoil Photography Sim | images site/Lushfoil Photography Sim/IMG_0051.png
+Lushfoil Photography Sim | images site/Lushfoil Photography Sim/IMG_0069.png
+Lushfoil Photography Sim | images site/Lushfoil Photography Sim/IMG_0079.png
+Spiderman Miles Morales | images site/Spiderman Miles Morales/0062_miles_1.png
+Spiderman Miles Morales | images site/Spiderman Miles Morales/0063_miles_2.png
+Spiderman Miles Morales | images site/Spiderman Miles Morales/Spiderman.jpg
+Dreamcore | images site/Dreamcore/2453060_20260808042832_1.png
+Dreamcore | images site/Dreamcore/2453060_20260808042837_1.png
+Dreamcore | images site/Dreamcore/2453060_20260808051607_1.png
+Dragon's Dogma 2 | images site/Dragon's Dogma 2/0082_presence_1.png
+Dragon's Dogma 2 | images site/Dragon's Dogma 2/0085_sphinx_3.png
+Dead Island 2 | images site/Dead Island 2/0058_66-alpine-drive_1.png
+Dead Island 2 | images site/Dead Island 2/0059_66-alpine-drive_2.png
+Dead Island 2 | images site/Dead Island 2/0060_66-alpine-drive_3.png
+Dead Island 2 | images site/Dead Island 2/0061_66-alpine-drive_4.png
+Assassin's Creed Shadows | images site/Assassin's Creed Shadows/0114_aki_1.jpg
+Assassin's Creed Shadows | images site/Assassin's Creed Shadows/0115_aki_2.jpg
+Assassin's Creed Shadows | images site/Assassin's Creed Shadows/0116_dual_1.jpg
+Assassin's Creed Shadows | images site/Assassin's Creed Shadows/0117_ombr-e_1.jpg
+Assassin's Creed Shadows | images site/Assassin's Creed Shadows/Sans_titre.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0004_understanding-judy-alvarez_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0005_understanding-judy-alvarez_2.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0007_the-mox_2.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0008_softsys_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0010_yaiba-kusanagi-ct-3x_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0026_elegance_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0027_elegance_2.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0052_path-explorations-ep-2_3.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/0072_2-0_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0075_d8236315_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0076_d8236315_2.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0078_9e99c393_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0079_394d3ac1_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0080_fc7367db_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0081_26d3ed00_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0089_delicate-weapon_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0090_delicate-weapon_2.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0094_never-looking-back_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0095_never-looking-back_2.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0096_liebe-in-stereo_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0097_golden-hour_1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0098_golden-hour_2.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/0099_golden-hour_3.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/1091500_2591.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/20251013000636_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/20251013001316_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/20251013004325_1.jpg
+Cyberpunk 2077 | images site/Cyberpunk 2077/5jrGiB1Hu591429.jpeg
+Cyberpunk 2077 | images site/Cyberpunk 2077/BW.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/bX2OIrwj0869747 (1).jpeg
+Cyberpunk 2077 | images site/Cyberpunk 2077/cC92f44qp362706 (1).jpeg
+Cyberpunk 2077 | images site/Cyberpunk 2077/Cyberpunk2.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/dfqsmlkdfqsmlkudfqslmkuqsdflkmusdfqlumkqdfs.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/EXAS.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/fafafazfazfazfaz.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/greenneedle.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/handoncam.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/hAZPFCKKp459969.jpeg
+Cyberpunk 2077 | images site/Cyberpunk 2077/hoplatagg.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/i7J71a-3d661316.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/j1u0pKeaT715265.jpeg
+Cyberpunk 2077 | images site/Cyberpunk 2077/maxtac.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/mistyy.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/MUSTANG.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/no.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/npdz2Zesl138693.jpeg
+Cyberpunk 2077 | images site/Cyberpunk 2077/onicollec.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/onipbcollec.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/PADAM.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/parechoc.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/path.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_02122024_161416 1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_10122024_225250.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_11062024_000349.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_11062024_000706.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_14022025_135608.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_15052025_210809.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_15062026_011557.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_15062026_012800.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_27072025_183138.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_27072025_184306.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_27072025_185324.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/photomode_28092024_140928.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/ppforce2.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/purpleforce.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/quadra.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/reworked.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/reworkedsmoke.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/river1.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/river2.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/river3.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/SC3.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/SC4.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/SCREEN5.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/SCREEN6.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/SCREEN8.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/selfie.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/tuhmi.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/yaiba.png
+Cyberpunk 2077 | images site/Cyberpunk 2077/ZR-fV3VZL592145.jpeg
+Cyberpunk 2077 | images site/Cyberpunk 2077/_kvApC3TA321578.jpeg
+Baldur's Gate 3 | images site/Baldur's Gate 3/NPWi_4FaR179360.jpeg
+Assetto Corsa | images site/Assetto Corsa/0045_angles_1.jpg
+Assetto Corsa | images site/Assetto Corsa/0046_angles_2.jpg
+SCUM | images site/SCUM/0037_marine_1.png
+SCUM | images site/SCUM/0040_f7dcd6cc_1.jpg
+SCUM | images site/SCUM/0041_train-ride_1.jpg
+SCUM | images site/SCUM/0042_train-ride_2.png
+SCUM | images site/SCUM/0043_train-ride_3.png
+`;
+
+/* ================================================================
+   TES PHOTOS IRL (tab Photography) — même format :
+       titre | catégorie | lien      (ou juste : catégorie | lien)
+   (la catégorie s'affiche dans la légende, ex: street, argentique…)
+   ================================================================ */
+const PHOTOS_IRL = `
+
+
+Osaka | images site/irl/DSC00792.png
+Osaka | images site/irl/DSC00859.png
+Osaka | images site/irl/DSC00888_1.png
+Osaka | images site/irl/DSC00990_2.png
+Osaka | images site/irl/DSC01090.png
+Osaka | images site/irl/DSC01203_1.png
+Osaka | images site/irl/DSC01209_1.png
+Osaka | images site/irl/DSC01358_2.png
+Osaka | images site/irl/DSC01366_1.png
+Osaka | images site/irl/DSC01454.png
+Osaka | images site/irl/DSC01463.png
+Osaka  | images site/irl/DSC01476_1.png
+Osaka  | images site/irl/DSC01583_1.png
+Osaka  | images site/irl/DSC01736_2.png
+Osaka  | images site/irl/DSC01835.png
+Osaka  | images site/irl/DSC01837.png
+Osaka  | images site/irl/DSC01870.png
+Osaka  | images site/irl/DSC01882.png
+Osaka  | images site/irl/DSC02118_1.png
+
+
+`;
+
+/* ================================================================
+   TAB WORK — tes travaux pro, en photos. C'est ici que les titres
+   comptent : mets-en un sur chaque ligne.
+       titre | projet ou client | lien
+   ================================================================ */
+const WORK = `
+
+Photomode UI Icons 1 | Cyberpunk 2077 — Virtuos | images site/work/Cyberpunk 2077/Cheri_V1.png
+Photomode UI Icons 2 | Cyberpunk 2077 — Virtuos | images site/work/Cyberpunk 2077/Ozob_V1.png
+Photomode UI Icons 3 | Cyberpunk 2077 — Virtuos | images site/work/Cyberpunk 2077/Rachel_V1.1.png
+Patch Note Picture | Cyberpunk 2077 — Virtuos | images site/work/Cyberpunk 2077/Photo patch 2.png
+
+`;
+/* ============== NE RIEN TOUCHER EN DESSOUS ====================== */
+
+/* extrait l'identifiant d'un lien YouTube (youtu.be, /watch?v=, /shorts/, /embed/) */
+function ytId(url){
+  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{6,})/i);
+  return m ? m[1] : null;
+}
+function parsePhotos(src){
+  return src.split("\n").map(l=>l.trim()).filter(l=>l && !l.startsWith("#")).map(l=>{
+    const fav = l.startsWith("*");
+    if(fav) l = l.slice(1).trim();
+    const p = l.split("|").map(s=>s.trim());
+    // 3 champs = titre | jeu | lien   ·   2 champs = jeu | lien (pas de titre)
+    return p.length >= 3
+      ? {title:p[0], game:p[1]||"", src:p[2]||"", fav}
+      : {title:"",   game:p[0]||"", src:p[1]||"", fav};
+  }).filter(s=>s.src).map(s=>{
+    /* une ligne dont le lien est une vidéo YouTube devient une vignette
+       cliquable : l'aperçu vient de YouTube, la lecture se fait dans la
+       visionneuse */
+    const id = ytId(s.src);
+    if(id){
+      s.video = id;
+      s.src   = "https://img.youtube.com/vi/" + id + "/maxresdefault.jpg";
+      s.fallback = "https://img.youtube.com/vi/" + id + "/mqdefault.jpg";
+    }
+    return s;
+  });
+}
+/* légende : "titre — jeu" si titre, sinon juste le jeu */
+function caption(s, sep){
+  return s.title ? s.title + sep + s.game : s.game;
+}
+const SHOTS = parsePhotos(PHOTOS);
+const IRL   = parsePhotos(PHOTOS_IRL);
+const WORKS = parsePhotos(WORK);
+
+/* ---------- mise en page en rangées justifiées (aucun recadrage) ----------
+   Chaque rangée est remplie puis sa hauteur est recalculée pour que la
+   somme des largeurs tombe pile sur la largeur disponible. Les images
+   gardent donc leur ratio exact. */
+function layoutGrid(el){
+  if(!el || el.offsetParent === null) return;      // onglet masqué
+  const figs = [...el.querySelectorAll(".shot")];
+  if(!figs.length) return;
+  const cs   = getComputedStyle(el);
+  const gap  = parseFloat(cs.getPropertyValue("--gap")) || 6;
+  const target = parseFloat(cs.getPropertyValue("--row")) || 400;
+  const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  if(W <= 0) return;
+
+  /* nombre max d'images par rangée — mets 3 si tu veux plus dense */
+  const MAX_PAR_RANGEE = 2;
+  /* hauteur max d'une rangée, pour qu'une rangée de portraits
+     ne prenne pas trois écrans de haut */
+  const maxH = Math.round(window.innerHeight * 0.8);
+
+  let i = 0;
+  while(i < figs.length){
+    const row = []; let sum = 0, h = 0;
+    /* on remplit la rangée : on s'arrête à MAX_PAR_RANGEE, sauf si la
+       rangée serait trop haute (que des portraits) — dans ce cas on
+       ajoute une image de plus, sinon il resterait un trou à droite */
+    while(i < figs.length){
+      const r = parseFloat(figs[i].dataset.r) || 1.5;
+      row.push({el:figs[i], r}); sum += r; i++;
+      h = (W - gap * (row.length - 1)) / sum;
+      if(h > maxH) continue;                       // rangée encore trop haute
+      if(row.length >= MAX_PAR_RANGEE) break;      // quota atteint
+      if(sum * target + gap * (row.length - 1) >= W) break;  // largeur atteinte
+    }
+    const isLast = i >= figs.length;
+    let rowH = Math.min(h, maxH);
+    if(isLast) rowH = Math.min(rowH, target);      // dernière rangée : pas d'étirement
+    row.forEach(it=>{
+      it.el.style.height = rowH + "px";
+      it.el.style.width  = Math.floor(rowH * it.r) + "px";
+    });
+  }
+}
+function layoutAll(){
+  ["grid-galerie","grid-work","grid-photography"].forEach(id=>layoutGrid(document.getElementById(id)));
+}
+let layoutPending = false;
+function scheduleLayout(){
+  if(layoutPending) return;
+  layoutPending = true;
+  requestAnimationFrame(()=>{ layoutPending = false; layoutAll(); });
+}
+window.addEventListener("resize", scheduleLayout);
+window.addEventListener("load", scheduleLayout);
+
+/* ---------- construction des grilles ---------- */
+let currentList = [];           // photos actuellement affichées (pour la lightbox)
+function buildGrid(el, list){
+  el.innerHTML = "";
+  list.forEach((s,i)=>{
+    const fig = document.createElement("figure");
+    fig.className = "shot";
+    fig.tabIndex = 0;
+    fig.setAttribute("role","button");
+    fig.setAttribute("aria-label", caption(s, " — "));
+    if(s.video){ fig.classList.add("video"); fig.dataset.r = (16/9).toFixed(5); }
+    const img = document.createElement("img");
+    img.loading = i < 12 ? "eager" : "lazy";
+    img.decoding = "async";
+    img.alt = caption(s, " — ");
+    img.src = s.src;
+    img.addEventListener("load", ()=>{
+      img.classList.add("loaded");
+      if(!s.video && img.naturalWidth && img.naturalHeight){
+        fig.dataset.r = (img.naturalWidth/img.naturalHeight).toFixed(5);
+        scheduleLayout();
+      }
+    });
+    /* certaines vidéos n'ont pas d'aperçu haute définition */
+    if(s.fallback) img.addEventListener("error", ()=>{ img.src = s.fallback; }, {once:true});
+    const cap = document.createElement("figcaption");
+    cap.innerHTML = s.title
+      ? s.title + ' <span class="game">— ' + s.game + "</span>"
+      : '<span class="game">' + s.game + "</span>";
+    fig.append(img,cap);
+    fig.addEventListener("click", ()=>openLb(list,i));
+    fig.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();openLb(list,i);} });
+    el.append(fig);
+  });
+  scheduleLayout();
+}
+
+/* ---------- liste de jeux (vue galerie) ---------- */
+const gameList = document.getElementById("gameList");
+const gridGalerie = document.getElementById("grid-galerie");
+const games = [...new Set(SHOTS.map(s=>s.game))].sort((a,b)=>a.localeCompare(b));
+const favs = SHOTS.filter(s=>s.fav);
+
+function selectGame(name){
+  gameList.querySelectorAll("button").forEach(b=>b.classList.toggle("active", b.dataset.game===name));
+  const list = name==="__gallery__"
+    ? (favs.length ? favs : SHOTS)
+    : SHOTS.filter(s=>s.game===name);
+  buildGrid(gridGalerie, list);
+}
+
+(function buildGameList(){
+  const mk = (label,key,count)=>{
+    const b = document.createElement("button");
+    b.dataset.game = key;
+    b.innerHTML = label + (count!=null?' <span class="count">'+count+"</span>":"");
+    b.onclick = ()=>selectGame(key);
+    return b;
+  };
+  gameList.append(mk("Gallery","__gallery__", favs.length||SHOTS.length));
+  const sep = document.createElement("div"); sep.className="sep"; gameList.append(sep);
+  games.forEach(g=>gameList.append(mk(g,g,SHOTS.filter(s=>s.game===g).length)));
+  selectGame("__gallery__");
+})();
+
+/* ---------- vue Photography ---------- */
+buildGrid(document.getElementById("grid-photography"), IRL);
+
+/* ---------- vue Work ---------- */
+buildGrid(document.getElementById("grid-work"), WORKS);
+
+/* ---------- navigation par tabs ---------- */
+const tabs = {galerie:"view-galerie", work:"view-work", photography:"view-photography"};
+/* ---- phrase affichée sous les onglets — modifie les textes ici ---- */ 
+const TAB_DESC = {
+  galerie:     "Personal in-engine photography.",
+  work:        "Capture work produced for clients.",
+  photography: "Personal IRL Photographs."
+};
+
+function showTab(name){
+  if(!tabs[name]) name = "galerie";
+  Object.entries(tabs).forEach(([k,id])=>{
+    document.getElementById(id).classList.toggle("hidden", k!==name);
+  });
+  document.querySelectorAll("header nav a").forEach(a=>{
+    a.classList.toggle("active", a.dataset.tab===name);
+  });
+  document.getElementById("tabDesc").textContent = TAB_DESC[name] || "";
+  scheduleLayout();
+}
+document.querySelectorAll("header nav a").forEach(a=>{
+  a.addEventListener("click", e=>{ showTab(a.dataset.tab); });
+});
+window.addEventListener("hashchange", ()=>showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1));
+
+/* ---------- popup About / Contact ---------- */
+const aboutPopup = document.getElementById("aboutPopup");
+document.getElementById("aboutBtn").onclick = ()=>aboutPopup.showModal();
+document.getElementById("aboutClose").onclick = ()=>aboutPopup.close();
+aboutPopup.addEventListener("click", e=>{ if(e.target===aboutPopup) aboutPopup.close(); });
+
+/* ---------- lightbox ---------- */
+const lb = document.getElementById("lightbox");
+let lbFront = document.getElementById("lbImgA");   // calque visible
+let lbBack  = document.getElementById("lbImgB");   // calque qui arrive
+const lbCap = document.getElementById("lbCap");
+let cur = 0;
+let lbToken = 0;        // identifie la demande en cours
+let lbBusy  = false;    // navigation verrouillée pendant un chargement
+
+const wait = ms => new Promise(r=>setTimeout(r, ms));
+
+/* charge une image en mémoire ; ne rejette jamais */
+function preload(src){
+  return new Promise(res=>{
+    const im = new Image();
+    im.decoding = "async";
+    im.src = src;
+    if(im.complete) return res(im);
+    im.onload = ()=>res(im);
+    im.onerror = ()=>res(im);
+  });
+}
+function setCaption(s){
+  lbCap.innerHTML = s.title ? "<b>" + s.title + "</b> — " + s.game : s.game;
+}
+function prefetchNeighbours(){
+  [1,-1].forEach(d=>{
+    const n = currentList[(cur + d + currentList.length) % currentList.length];
+    if(n){ const p = new Image(); p.src = n.src; }
+  });
+}
+
+const FADE_OUT = 260;   // disparition de l'image en cours (ms)
+const FADE_IN  = 320;   // apparition de la nouvelle (ms)
+
+/* fondu piloté en JS : insensible au réglage système "réduire les animations" */
+function fadeTo(el, to, duration, delay){
+  const from = getComputedStyle(el).opacity;
+  el.getAnimations().forEach(a=>a.cancel());   // sinon l'ancienne animation
+  el.style.opacity = to;                       // continue d'imposer son opacité
+  return el.animate(
+    [{opacity: from}, {opacity: to}],
+    {duration, delay: delay || 0, easing: "ease", fill: "both"}
+  ).finished.catch(()=>{});
+}
+
+/* remet un calque à zéro : plus d'image, plus d'alt (sinon le navigateur
+   affiche l'icône "image cassée" avec le texte alternatif) */
+function resetLayer(el){
+  el.getAnimations().forEach(a=>a.cancel());
+  el.style.opacity = 0;
+  el.removeAttribute("src");
+  el.removeAttribute("alt");
+}
+
+const lbVideo = document.getElementById("lbVideo");
+const lbFrame = document.getElementById("lbFrame");
+
+function stopVideo(){
+  lbFrame.removeAttribute("src");
+  lbVideo.style.display = "none";
+  lbVideo.style.opacity = 0;
+}
+
+/* affiche la photo ou la vidéo demandée, avec fondu entrant */
+async function showMedia(s, token){
+  if(s.video){
+    resetLayer(lbFront);
+    resetLayer(lbBack);
+    lbFrame.src = "https://www.youtube-nocookie.com/embed/" + s.video + "?autoplay=1&rel=0";
+    lbVideo.style.display = "block";
+    lbVideo.style.opacity = 0;
+    await fadeTo(lbVideo, 1, FADE_IN);
+  }else{
+    stopVideo();
+    lbBack.src = s.src;
+    lbBack.alt = caption(s, " — ");
+    lbBack.style.opacity = 0;
+    await fadeTo(lbBack, 1, FADE_IN);
+    if(token !== lbToken) return;
+    const tmp = lbFront; lbFront = lbBack; lbBack = tmp;   // échange des calques
+    resetLayer(lbBack);
+  }
+}
+
+async function openLb(list, i){
+  currentList = list; cur = i;
+  const s = currentList[cur];
+  if(!s) return;
+  const token = ++lbToken;
+  lbBusy = true;
+  setCaption(s);
+  resetLayer(lbFront);
+  resetLayer(lbBack);
+  stopVideo();
+  lb.classList.add("loading");
+  lb.showModal();
+  await preload(s.src);
+  if(token !== lbToken) return;
+  lb.classList.remove("loading");
+  await showMedia(s, token);
+  lbBusy = false;
+  prefetchNeighbours();
+}
+
+/* Fondu séquentiel : le média en cours s'efface entièrement, PUIS le
+   suivant apparaît. Les deux ne se chevauchent jamais. */
+async function step(d){
+  if(lbBusy || currentList.length < 2) return;
+  const next = (cur + d + currentList.length) % currentList.length;
+  const s = currentList[next];
+  if(!s) return;
+  const token = ++lbToken;
+  lbBusy = true;
+  lb.classList.add("loading");
+
+  await preload(s.src);                 // l'aperçu reste affiché pendant ce temps
+  if(token !== lbToken) return;
+  lb.classList.remove("loading");
+
+  /* 1 · ce qui est affiché disparaît complètement */
+  const sortant = (lbVideo.style.display === "block") ? lbVideo : lbFront;
+  await fadeTo(sortant, 0, FADE_OUT);
+  if(token !== lbToken) return;
+  if(sortant === lbVideo) stopVideo();  // coupe le son de la vidéo quittée
+
+  /* 2 · bascule, puis 3 · fondu entrant */
+  cur = next;
+  setCaption(s);
+  await showMedia(s, token);
+  if(token !== lbToken) return;
+
+  lbBusy = false;
+  prefetchNeighbours();
+}
+document.getElementById("lbPrev").onclick = ()=>step(-1);
+document.getElementById("lbNext").onclick = ()=>step(1);
+document.getElementById("lbClose").onclick = ()=>lb.close();
+lb.addEventListener("click", e=>{ if(e.target===lb) lb.close(); });
+lb.addEventListener("keydown", e=>{
+  if(e.key==="ArrowLeft"){ e.preventDefault(); step(-1); }
+  if(e.key==="ArrowRight"){ e.preventDefault(); step(1); }
+});
+lb.addEventListener("close", ()=>{ lbToken++; lbBusy = false; lb.classList.remove("loading"); stopVideo(); resetLayer(lbFront); resetLayer(lbBack); });
+
+/* swipe tactile dans la lightbox (tel / tablette) */
+let touchX = null;
+lb.addEventListener("touchstart", e=>{ touchX = e.touches[0].clientX; }, {passive:true});
+lb.addEventListener("touchend", e=>{
+  if(touchX===null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if(Math.abs(dx) > 50) step(dx<0 ? 1 : -1);
+  touchX = null;
+}, {passive:true});
+</script>
+</body>
+</html>
