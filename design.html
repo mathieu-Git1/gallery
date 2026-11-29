@@ -16,7 +16,8 @@
    PICTURE: a red spotlight on grainy paper with a dark brush stroke bleeding off the edge, the name set huge in black.
    COLOUR and TYPE: blood red field, black ink, one orange for the selection; Archivo Black title, Oswald condensed menus, Inter body.
    LAYOUT: home = name + three-item menu + small print; section = tab strip, Back, framed panel with list left and scrolling text right. */
-:root{color-scheme:dark;--ink:#120303;--org:#ff9a1f;--txt:#fff;--dim:rgba(255,196,176,.5);--kana:#4f8cff}
+:root{color-scheme:dark;--ink:#120303;--org:#ff9a1f;--txt:#fff;--dim:rgba(255,196,176,.5);--kana:#4f8cff;
+  --measure:68ch}        /* largeur de lecture : texte, encadres et images s'y alignent */
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#1a0402;color:var(--txt);font:17px/1.6 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
@@ -33,14 +34,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 [hidden]{display:none!important}
 
 /* home */
-#home{display:flex;flex-direction:column;justify-content:flex-end;min-height:100dvh;padding:0 max(15vw,22px) clamp(48px,9vh,110px)}
-.name{font:400 clamp(46px,8.4vw,150px)/.86 "Archivo Black",Impact,sans-serif;color:var(--ink);letter-spacing:-.025em;margin:0;text-wrap:balance}
-.name small{display:block;font:600 clamp(20px,2.2vw,32px)/1 Oswald,sans-serif;letter-spacing:.01em;margin-top:.5em;color:rgba(18,3,3,.75)}
-.menu{display:flex;flex-wrap:wrap;gap:clamp(18px,5vw,90px);margin:clamp(34px,6vh,70px) 0 clamp(40px,7vh,80px);padding:0;list-style:none}
-.menu button{font:600 clamp(26px,2.4vw,38px)/1 Oswald,sans-serif;text-transform:uppercase;color:var(--ink);border-left:2px solid rgba(255,235,225,.75);padding:6px 0 6px 12px;min-height:48px;transition:color .15s}
+#home{display:flex;flex-direction:column;justify-content:flex-end;min-height:100dvh;padding:0 max(15.6vw,22px) clamp(40px,16.3vh,186px)}
+.name{font:400 clamp(38px,5.62vw,112px)/.9 "Archivo Black",Impact,sans-serif;color:var(--ink);letter-spacing:-.03em;margin:0;text-wrap:balance}
+.name small{display:block;font:600 clamp(14px,1.38vw,28px)/1 Oswald,sans-serif;letter-spacing:.03em;margin-top:.52em;color:rgba(18,3,3,.75)}
+.menu{display:flex;flex-wrap:wrap;gap:clamp(18px,5.55vw,107px);margin:clamp(26px,7.2vh,78px) 0 clamp(30px,8.1vh,88px);padding:0;list-style:none}
+.menu button{font:600 clamp(19px,1.79vw,36px)/1 Oswald,sans-serif;text-transform:uppercase;color:var(--ink);border-left:2px solid rgba(255,235,225,.75);padding:5px 0 5px 11px;min-height:48px;transition:color .15s}
 .menu button.on{color:var(--org)}
 .legal a.alt{color:#fff;text-decoration:underline;text-underline-offset:3px}.legal a.alt:hover{color:var(--org)}
-.legal{font-size:clamp(13px,1.15vw,19px);line-height:1.45;max-width:72ch;margin:0;color:rgba(255,255,255,.92)}
+.legal{font-size:clamp(12px,1.1vw,21px);line-height:1.5;max-width:74ch;margin:0;color:rgba(255,255,255,.92)}
 
 /* section */
 #sec{display:flex;flex-direction:column;height:100dvh;min-height:560px;padding:clamp(14px,4vh,44px) clamp(10px,5vw,90px) clamp(14px,3vh,34px)}
@@ -59,22 +60,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .item.on,.sub.on{color:#f08a2c}
 .item.open{color:rgba(255,226,214,.85)}
 .item .ext{font-size:.7em;margin-left:6px}
-.subs{display:flex;flex-direction:column;gap:10px;margin:-2px 0 2px clamp(16px,2vw,30px)}
+.subs{display:flex;flex-direction:column;gap:10px;margin:-2px 0 2px clamp(16px,2vw,30px);overflow:hidden}
+  .subs.opening .sub{animation:subIn .34s cubic-bezier(.2,.8,.25,1) backwards;animation-delay:calc(var(--j,0)*55ms + 70ms)}
+  @keyframes subIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.subs.opening .sub{animation:none}}
 .sub{font-size:clamp(17px,1.4vw,23px);line-height:1.1;padding:7px 12px 6px;min-height:44px;border-width:3px}
 .read{position:relative;border-left:1px solid rgba(255,255,255,.35);margin:18px 0;min-height:0;display:flex}
 .content{flex:1;overflow-y:auto;padding:4px clamp(18px,3vw,48px) 40px;scrollbar-color:rgba(255,154,31,.6) transparent}
-.content h3{font:700 clamp(24px,2.1vw,32px)/1.15 Inter,sans-serif;color:var(--org);margin:6px 0 14px;text-wrap:balance}
-.content h4{font:700 clamp(18px,1.4vw,22px)/1.25 Inter,sans-serif;color:var(--org);margin:28px 0 8px}
-.content p,.content li{font-size:clamp(16px,1.25vw,19px);max-width:68ch}
+.content h3{font:700 clamp(24px,2.1vw,32px)/1.15 Inter,sans-serif;color:var(--org);margin:6px 0 14px;max-width:var(--measure);text-wrap:balance}
+.content h4{font:700 clamp(18px,1.4vw,22px)/1.25 Inter,sans-serif;color:var(--org);margin:28px 0 8px;max-width:var(--measure)}
+.content p,.content li{font-size:clamp(16px,1.25vw,19px);max-width:var(--measure);text-wrap:pretty}
 .content p{margin:0 0 14px}
 .content ul{margin:0 0 14px;padding-left:1.1em}
 .content li{margin-bottom:8px}
 .content li::marker{color:var(--org)}
 .content b{font-weight:700}
-.meta{border-left:2px solid var(--org);padding-left:14px;margin-bottom:20px}
+.meta{border-left:2px solid var(--org);padding-left:14px;margin-bottom:20px;font-size:clamp(16px,1.25vw,19px);max-width:var(--measure)}
 .meta p{margin:0 0 4px}
-.role{background:rgba(0,0,0,.3);border:1px solid rgba(255,154,31,.45);padding:12px 16px;margin:4px 0 18px}
-.role p{margin:0}
+.role{background:rgba(0,0,0,.3);border:1px solid rgba(255,154,31,.45);padding:12px 16px;margin:4px 0 18px;font-size:clamp(16px,1.25vw,19px);max-width:var(--measure)}
+.role p{margin:0;max-width:none}
 .btn{display:inline-flex;align-items:center;gap:8px;font:600 20px/1 Oswald,sans-serif;text-transform:uppercase;text-decoration:none;color:var(--ink);background:var(--org);padding:12px 18px;min-height:46px;margin:6px 10px 6px 0}
 .btn:hover{background:#ffb44f}
 .cv{display:block;width:100%;max-width:640px;height:auto;border:4px solid #0b0101;margin:6px 0 12px}
@@ -83,7 +87,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .btn.ghost:hover{background:rgba(255,154,31,.15)}
 /* paragraph + illustration below it */
 .blk>.txt>h4:first-child{margin-top:28px}
-.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;max-width:68ch;margin:6px 0 26px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;font-size:clamp(16px,1.25vw,19px);max-width:var(--measure);margin:6px 0 26px}
 .pics a{display:block;border:3px solid #0b0101;box-shadow:0 8px 22px rgba(0,0,0,.45);background:#0b0101;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
 .pics a:hover{transform:scale(1.015);box-shadow:0 12px 30px rgba(0,0,0,.55)}
 .pics img{display:block;width:100%;height:auto}
@@ -259,7 +263,7 @@ const B = (key, alt, html) => `<div class="blk"><div class="txt">${html}</div>${
 const ROLE = t => `<div class="role"><p><b>My role:</b> ${t}</p></div>`;
 const S = {
 professional:{label:"Professional",kana:"ぷろふぇっしょなる",glyph:"ぷ",items:[
- {id:"oblivion",title:"The Elder Scrolls IV: Oblivion",html:`
+ {id:"oblivion",title:"The Elder Scrolls IV: Oblivion Remastered",html:`
   <h3>The Elder Scrolls IV: Oblivion Remastered</h3>
   <div class="meta"><p><b>Studio:</b> Virtuos, with Bethesda Game Studios</p><p><b>Role:</b> Game Designer (Junior), Jun 2023 – Jun 2024 · QA Developer (Junior), Mar 2022 – Jun 2023</p><p><b>Award:</b> Best Remake/Remaster, Golden Joystick Awards 2025</p></div>
   ${B("oblivion-intro", "The Elder Scrolls IV: Oblivion Remastered", `<p>A full remaster of the 2006 RPG, rebuilt visually on Unreal Engine 5 while keeping the original game running underneath. The challenge was to modernise how the game plays without losing what players loved about it.</p>`)}
@@ -393,7 +397,7 @@ professional:{label:"Professional",kana:"ぷろふぇっしょなる",glyph:"ぷ
 personal:{label:"Personal",kana:"ぱーそなる",glyph:"ぱ",items:[
  {id:"jester",title:"Jester McKlown",html:`
   <h3>Jester McKlown</h3>
-  <div class="meta"><p><b>Jam:</b> Global Game Jam 2024 · 48 hours · theme "Make Me Laugh"</p><p><b>Genre:</b> 3D first-person horror comedy, survival</p><p><b>Team:</b> Nassim Lougrada, Samuel Gay (game design, programming), Julien Costard, Lucas Libessart (art), Mathieu Armand</p></div>
+  <div class="meta"><p><b>Jam:</b> Global Game Jam 2024 · 48 hours · theme "Make Me Laugh"</p><p><b>Genre:</b> 3D first-person horror comedy, survival</p></div>
   ${ROLE("Sound designer and game designer.")}
   ${B("jester-story", "Jester McKlown", `<p>You play Jester McKlown, a fading streamer ready to do anything for fame. When a boy named Samy invites him to a strange birthday party, he decides to stream it live. What starts as content for his channel quickly turns into a fight to survive.</p>`)}
   ${B("jester-jam", "Jester McKlown at the Global Game Jam", `<h4>The jam</h4>
@@ -401,7 +405,7 @@ personal:{label:"Personal",kana:"ぱーそなる",glyph:"ぱ",items:[
   <p><a class="btn" href="https://samuelgo.itch.io/jester-mcklown" target="_blank" rel="noopener">Play on itch.io ↗</a></p>`},
  {id:"chained",title:"Chained McKain",html:`
   <h3>Chained McKain</h3>
-  <div class="meta"><p><b>Jam:</b> Global Game Jam 2023 · 48 hours · theme "Roots"</p><p><b>Genre:</b> 2D top-down arcade beat 'em up, pixel art</p><p><b>Team:</b> Samuel Gay, Nassim Lougrada (development, game design), Julien Costard (art), Lucien Jely (music), Mathieu Armand</p></div>
+  <div class="meta"><p><b>Jam:</b> Global Game Jam 2023 · 48 hours · theme "Roots"</p><p><b>Genre:</b> 2D top-down arcade beat 'em up, pixel art</p></div>
   ${ROLE("Game designer and sound designer.")}
   ${B("chained-story", "Chained McKain", `<p>In a prison courtyard, a small tree is about to be uprooted. Jauwne McKain, environmental activist and wrestling star, is locked up nearby and won't let that happen. Swing your trusty chain to bounce around the arena and take out every enemy.</p>`)}
   ${B("chained-jam", "Chained McKain at the Global Game Jam", `<h4>The jam</h4>
@@ -658,20 +662,44 @@ $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); i
 $("back").addEventListener("click", () => go(""));
 
 function renderList(sec, id) {
+  const L = $("list");
+  const fresh = L._sec !== sec; L._sec = sec;                // nouvelle section : on anime l'arrivee
+  const prevTop = L.scrollTop;
+  const anchor = L._anchor;                                  // l'entree sur laquelle on vient de cliquer
+  const find = k => k ? L.querySelector('[data-id="' + k + '"]') : null;
+  const before = find(anchor);
+  const yBefore = before ? before.offsetTop : null;
   const info = index[id];
-  const openId = info ? (info.parent ? info.parent.id : info.item.id) : null;
+  const curGroup = info ? (info.parent ? info.parent.id : info.item.id) : null;
   $("list").innerHTML = S[sec].items.map(it => {
     const on = it.id === id ? " on" : "";
     const ext = it.ext ? `<span class="ext">↗</span>` : "";
-    const op = it.children && it.id === openId && !on ? " open" : "";
-    let h = `<button class="item${on}${op}" data-id="${it.id}" aria-expanded="${it.children ? it.id === openId : ""}">${it.title}${ext}</button>`;
-    if (it.children && it.id === openId) h += `<div class="subs">` + it.children.map(c => `<button class="sub${c.id === id ? " on" : ""}" data-id="${c.id}">${c.title}</button>`).join("") + `</div>`;
+    const op = it.children && !on ? " open" : "";            // tout reste deroule en permanence
+    let h = `<button class="item${on}${op}" data-id="${it.id}">${it.title}${ext}</button>`;
+    if (it.children) h += `<div class="subs" data-g="${it.id}">` + it.children.map(c => `<button class="sub${c.id === id ? " on" : ""}" data-id="${c.id}">${c.title}</button>`).join("") + `</div>`;
     return h;
   }).join("");
+
+  /* l'entree cliquee garde sa position a l'ecran : plus de saut */
+  if (yBefore != null) {
+    const after = find(anchor);
+    if (after) L.scrollTop = Math.max(0, prevTop + (after.offsetTop - yBefore));
+  }
+  L._anchor = null;
+
+  /* a l'arrivee sur une section, les sous-entrees se posent en cascade */
+  if (fresh && !RM) {
+    L.querySelectorAll(".subs").forEach(subs => {
+      [...subs.children].forEach((b, j) => b.style.setProperty("--j", j));
+      subs.classList.add("opening");
+      setTimeout(() => subs.classList.remove("opening"), 700);
+    });
+  }
 }
 $("list").addEventListener("click", e => {
   const b = e.target.closest("[data-id]"); if (!b) return;
   rippleAt(b, .8);
+  $("list")._anchor = b.dataset.id;                          // repere anti-saut
   go(b.dataset.id, true);
 });
 
