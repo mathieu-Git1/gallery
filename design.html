@@ -79,6 +79,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .meta p{margin:0 0 4px}
 .role{background:rgba(0,0,0,.3);border:1px solid rgba(255,154,31,.45);padding:12px 16px;margin:4px 0 18px;font-size:clamp(16px,1.25vw,19px);max-width:var(--measure)}
 .role p{margin:0;max-width:none}
+.nda{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;border-left:2px solid rgba(255,154,31,.45);background:rgba(0,0,0,.22);padding:9px 14px;margin:0 0 20px;font-size:clamp(16px,1.25vw,19px)!important;line-height:1.5;color:rgba(255,222,208,.82);max-width:var(--measure)}
+.nda span{font-size:.88em}
+.nda b{flex:0 0 auto;font:700 .78em/1 Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--org);padding:5px 8px 4px;white-space:nowrap}
 .btn{display:inline-flex;align-items:center;gap:8px;font:600 20px/1 Oswald,sans-serif;text-transform:uppercase;text-decoration:none;color:var(--ink);background:var(--org);padding:12px 18px;min-height:46px;margin:6px 10px 6px 0}
 .btn:hover{background:#ffb44f}
 .cv{display:block;width:100%;max-width:640px;height:auto;border:4px solid #0b0101;margin:6px 0 12px}
@@ -196,21 +199,21 @@ const IMAGES = {
   "oblivion-qa": "gamedesign/TESIVOblivion/Showcase.gif",
   /* Oblivion — Horse */
   "horse-changes": "",
-  "horse-focus": "gamedesign/TESIVOblivion/Horse.gif",
+  "horse-focus": "gamedesign/TESIVOblivion/Horse2.gif",
   /* Oblivion — 3C */
   "3c-character": "",
   "3c-camera": "",
-  "3c-controls": "",
+  "3c-controls": "gamedesign/TESIVOblivion/3CS.gif",
   /* Oblivion — UX/UI */
   "ui-wheel": "gamedesign/TESIVOblivion/Wheel.jpg",
   "ui-persuasion": "gamedesign/TESIVOblivion/Persuasion.jpg",
   "ui-inventory": "gamedesign/TESIVOblivion/Inventory.jpg",
   /* Oblivion — Deluxe edition */
-  "deluxe-intro": "",
+  "deluxe-intro": "gamedesign/TESIVOblivion/Deluxe.jpg",
   "deluxe-wound": "",
   "deluxe-saving": "",
   "deluxe-burning": "",
-  "deluxe-crimson": "gamedesign/TESIVOblivion/Deluxe.jpg",
+  "deluxe-crimson": "gamedesign/TESIVOblivion/Dremora.png",
   /* Cyberpunk 2077 — overview */
   "cyberpunk-intro": "",
   "cyberpunk-role": "",
@@ -220,17 +223,17 @@ const IMAGES = {
   "photo-25": "",
   /* Cyberpunk — Smart Frames */
   "frames-intro": "",
-  "frames-idea": "gamedesign/Cyberpunk/smartframe1.jpg",
+  "frames-idea": "gamedesign/Cyberpunk/smartframe2.png",
   /* Cyberpunk — Cinematic Camera */
   "cam-intro": "",
   "cam-how": "",
-  "cam-goal": "gamedesign/Cyberpunk/cinecam.jpg",
+  "cam-goal": "gamedesign/Cyberpunk/Cinecam.gif",
   /* Cyberpunk — City Tours */
   "tours-intro": "",
   "tours-how": "gamedesign/Cyberpunk/citytour.jpg",
   /* Cyberpunk — Randomizer */
   "random-intro": "",
-  "random-why": "gamedesign/Cyberpunk/randomizer.jpg",
+  "random-why": "gamedesign/Cyberpunk/randomizer.png",
   /* Jester McKlown */
   "jester-story": "",
   "jester-jam": "",
@@ -261,11 +264,14 @@ const pic = (key, alt) => {
 const B = (key, alt, html) => `<div class="blk"><div class="txt">${html}</div>${pic(key, alt)}</div>`;
 
 const ROLE = t => `<div class="role"><p><b>My role:</b> ${t}</p></div>`;
+/* Mention NDA affichee sur les projets studio — modifie le texte ici, il sert aux deux */
+const NDA = `<p class="nda"><b>NDA</b> <span>Design documents, internal tools and unreleased work stay confidential. What follows covers features that have shipped publicly, and I'm glad to go deeper on process in an interview.</span></p>`;
 const S = {
 professional:{label:"Professional",kana:"ぷろふぇっしょなる",glyph:"ぷ",items:[
  {id:"oblivion",title:"The Elder Scrolls IV: Oblivion Remastered",html:`
   <h3>The Elder Scrolls IV: Oblivion Remastered</h3>
   <div class="meta"><p><b>Studio:</b> Virtuos, with Bethesda Game Studios</p><p><b>Role:</b> Game Designer (Junior), Jun 2023 – Jun 2024 · QA Developer (Junior), Mar 2022 – Jun 2023</p><p><b>Award:</b> Best Remake/Remaster, Golden Joystick Awards 2025</p></div>
+  ${NDA}
   ${B("oblivion-intro", "The Elder Scrolls IV: Oblivion Remastered", `<p>A full remaster of the 2006 RPG, rebuilt visually on Unreal Engine 5 while keeping the original game running underneath. The challenge was to modernise how the game plays without losing what players loved about it.</p>`)}
   ${B("oblivion-role", "Game design work on Oblivion Remastered", `<p>As a game designer I conceptualised and documented 3Cs, UX/UI and combat, remade and fine-tuned horse movement, and took part in the new Deluxe Edition quests. I also worked on internal hype trailers and showcases of new features and assets.</p>`)}
   ${B("oblivion-qa", "QA on Oblivion Remastered", `<p>Before that, I spent a year in QA, running regression and functional testing on Xbox and PC and working closely with developers to report issues clearly. That year still shapes how I design: edge cases first.</p>`)}
@@ -287,17 +293,13 @@ professional:{label:"Professional",kana:"ぷろふぇっしょなる",glyph:"ぷ
    ${B("3c-character", "Character movement in Oblivion Remastered", `<h4>Character</h4>
    <ul>
     <li><b>Sprint.</b> Players can now sprint, and fatigue recovery while running depends on the Athletics skill.</li>
-    <li><b>Over-encumbrance.</b> Instead of freezing in place, an over-encumbered player can still walk slowly, but cannot run, sprint, jump, dodge, power attack, shield bash or fast travel.</li>
    </ul>`)}
    ${B("3c-camera", "Third-person camera in Oblivion Remastered", `<h4>Camera</h4>
    <ul>
     <li><b>New third-person camera.</b> The camera now sits over the shoulder, and the character can move independently of the camera's direction.</li>
-    <li><b>Dialogue camera.</b> Pulled back further than in 2006.</li>
-    <li><b>Comfort options.</b> Field of view can be set in the graphics settings, and camera bobbing can be switched on or off.</li>
    </ul>`)}
    ${B("3c-controls", "Controls in Oblivion Remastered", `<h4>Controls</h4>
    <ul>
-    <li><b>D-pad shortcuts on controller.</b> Up for Character, left for Magic, right for Inventory, down for Map.</li>
     <li><b>Modern PC defaults.</b> Jump moved to Space and Take to E.</li>
    </ul>`)}`},
   {id:"oblivion-ui",title:"UX/UI",html:`
@@ -328,6 +330,7 @@ professional:{label:"Professional",kana:"ぷろふぇっしょなる",glyph:"ぷ
  {id:"cyberpunk",title:"Cyberpunk 2077 Patches",html:`
   <h3>Cyberpunk 2077 — Updates 2.2 to 2.5</h3>
   <div class="meta"><p><b>Studio:</b> Virtuos, co-developing with CD PROJEKT RED</p><p><b>Role:</b> Game Designer, Jun 2024 – Nov 2025</p><p><b>Award:</b> Best RPG Photomode, Photomode Awards 2024 & 2025</p></div>
+  ${NDA}
   ${B("cyberpunk-intro", "Cyberpunk 2077 updates", `<p>Virtuos co-developed several free updates for Cyberpunk 2077 with CD PROJEKT RED. Update 2.2 overhauled Photo Mode and character customisation, 2.3 brought AutoDrive and Delamain cabs, and 2.5 (the Edgerunners 2 Update) kept adding to Night City.</p>`)}
   ${B("cyberpunk-role", "Game design work on Cyberpunk 2077", `<p>I designed Photo Mode features, character customisation, automated cinematic cameras and City Tours, and implemented features directly in a custom engine and in code. Working on a live game this size taught me to adapt fast and to design with the technical side in mind.</p>`)}
   <p>Pick a feature in the list to see the details.</p>`,
